@@ -5298,6 +5298,11 @@ details[open]>summary .dh-tg::after{content:' \25B4';}
 .dh-k .r,.dh-cr .r{text-align:right;}
 .dh-k .r b,.dh-cr .r b{display:block;font-size:20px;font-weight:800;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums;}
 .dh-k .r span{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--text-muted);white-space:nowrap;}
+.dh-kp{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:start;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);}
+.dh-kp .c{margin-top:0;}
+.dh-kp .c a,.dh-k .dh-kp .r b,.dh-k .dh-kp .r span{color:var(--text-muted);}
+.dh-kp .c a{font-weight:500;}
+.dh-k .dh-kp .r b{font-size:17px;}
 .dh-gl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:14px 0 2px;border-top:1px solid var(--border);}
 .dh-body>.dh-gl:first-child{border-top:0;}
 .dh-cr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--border);}
@@ -5363,7 +5368,7 @@ var DH_TEAMS = [{"id":"5-star-athletics-classy-crystals","gym":"5 Star Athletics
 var DH_BIDP = {"ASCS Champs Grand Nationals":[["partial","1 for D1"]],"TSN Super Six":[["wild","2 bids"]],"Spirit Sports":[["partial","2 bids"],["atlarge","6 bids"]]};
 var DH_DETAIL = {};
 var DH_BID = '';
-var DH_LINEUPS = {"ASCS Champs Grand Nationals":{"division":"D1 Youth Level 1 · Colorado team list (Nov 30), plus D2 programs in L1 Youth","teams":["cheer-athletics-denver-yet1","steele-athletics-northern-co-bombshells","knight-time-cheer-ace-of-hearts","the-texas-bandits-cadets"],"tags":{"steele-athletics-northern-co-bombshells":{"html": "<span class=\"c\"><a href=\"https://youtu.be/i106jwu8dCw\" target=\"_blank\" rel=\"noopener\">▶ This season: Spirit Showcase Denver, Nov 8</a></span><span class=\"ls\">Showcase · no scores posted</span>"},"knight-time-cheer-ace-of-hearts":{"note":"D2 program"},"the-texas-bandits-cadets":{"note":"D2 program"},"cheer-athletics-denver-yet1":{"html":"<span class=\"ls\">Latest score: 94.90, 7th at NCA 2026</span>"}}}};
+var DH_LINEUPS = {"ASCS Champs Grand Nationals":{"division":"D1 Youth Level 1 · Colorado team list (Nov 30), plus D2 programs in L1 Youth","teams":["cheer-athletics-denver-yet1","steele-athletics-northern-co-bombshells","knight-time-cheer-ace-of-hearts","the-texas-bandits-cadets"],"tags":{"steele-athletics-northern-co-bombshells":{"now": {"label": "Spirit Showcase Denver, Nov 8", "url": "https://youtu.be/i106jwu8dCw", "note": "This season · no scores posted"}},"knight-time-cheer-ace-of-hearts":{"note":"D2 program"},"the-texas-bandits-cadets":{"note":"D2 program"},"cheer-athletics-denver-yet1":{"html":"<span class=\"ls\">Latest score: 94.90, 7th at NCA 2026</span>"}}}};
 var DH_LASTWIN = {};
 var DH_ROSTERS = {};
 var DH_EVENT_BIDS = {"ASCS Champs Grand Nationals":[{"champ":"The Youth Summit","type":"partial","count":1,"tier":"D1","scope":"youth","note":"Goes to the highest-scoring D1 Youth team at this event: any level 1–5, Flex or not, any size."},{"champ":"The Youth Summit","type":"atlarge","count":3,"tier":"D1","scope":"youth","d2Realloc":null,"note":"The next 3 eligible D1 Youth teams get At-Large bids. If teams decline, the rest can go by score across D1 and D2."}],"Spirit Sports":[{"champ":"The Youth Summit","type":"partial","count":1,"tier":"D1","scope":"youth","note":"Goes to the highest-scoring D1 Youth team at this event: any level 1–5, Flex or not, any size."},{"champ":"The Youth Summit","type":"atlarge","count":3,"tier":"D1","scope":"youth","d2Realloc":null,"note":"The next 3 eligible D1 Youth teams get At-Large bids. D2 teams compete for their own."}],"TSN Super Six":[{"champ":"The Youth Summit","type":"wild","count":2,"tier":null,"scope":"youth","judges":true,"countLabel":"2 Youth bids · Judges’ choice","note":"2 Youth Wild Cards, judges’ choice. TSN doesn’t publish a D1/D2 split."}]};
@@ -5611,7 +5616,7 @@ function dhOpp(t){
 function dhLineup(c){
   var L=DH_LINEUPS[c.name], teams=dhLineupTeams(c).teams;
   if(!teams.length) return '<p class="dh-lpend">'+(L&&L.note?dhEsc(L.note):'Division lineup pending')+'</p>';
-  return (L.division?'<p class="dh-mut">'+dhEsc(L.division)+'</p>':'')+teams.map(function(t){ var g=(L.tags||{})[t.id]||{}; var h=dhOppNow(t,g.note); return g.html?h.replace('</div><div class="r">',g.html+'</div><div class="r">'):h; }).join('');
+  return (L.division?'<p class="dh-mut">'+dhEsc(L.division)+'</p>':'')+teams.map(function(t){ var g=(L.tags||{})[t.id]||{}; var h=dhOppNow(t,g.note,g.now); return g.html?h.replace('</div><div class="r">',g.html+'</div><div class="r">'):h; }).join('');
 }
 function dhBidsOffered(c){ var b=DH_BIDP[c.name]||[]; return b.length?'<div class="dh-bp">'+b.map(function(x){return dhBidPill(x[0],x[1]);}).join('')+'</div>':'<p class="dh-mut">Bid details unconfirmed</p>'; }
 function dhComps(){
@@ -5668,12 +5673,14 @@ function dhByNow(a,b){ var x=dhResults(a)[0], y=dhResults(b)[0], ga=x?0:(dhLastN
 /* competitor row: this season's latest result (video link, score, placement) */
 /* competitor row: this season's latest result; if none yet, last season's NCA result (grayed, labeled) */
 function dhLastNCA(t){ return dhResults(t,DH_TEAM.lastSeason.season).filter(function(r){return DH_CFG.lastRe.test(r.comp);})[0]||null; }
-function dhOppNow(t,note){
+function dhOppNow(t,note,now){
   var r=dhResults(t)[0], old=false;
   if(!r){ r=dhLastNCA(t)||dhResults(t,DH_TEAM.lastSeason.season)[0]||null; old=!!r; }
   var sc=r?dhNum(r.score):null, Y=DH_TEAM.division;
   var comp=r?(r.video&&r.video.url?dhLink({label:r.comp,url:r.video.url}):'<span>'+dhEsc(r.comp)+'</span>'):'<span class="none">No results yet this season</span>';
   var lab=old?'<span class="ls">Last season · '+dhSeasonName(DH_TEAM.lastSeason.season)+(r.divLabel&&r.divLabel!==DH_CFG.regDiv?' · '+dhEsc(r.divLabel):'')+'</span>':'';
+  if(now&&(old||!r)){ var prev=r?'<div class="dh-kp"><div class="l"><span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(dhPlace(r))+'</span></div></div>':'';
+    return '<div class="dh-k dh-kv"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+dhLink(now)+'</span>'+(now.note?'<span class="ls">'+dhEsc(now.note)+'</span>':'')+'</div><div class="r"></div>'+prev+'</div>'; }
   return '<div class="dh-k'+(old||!r?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(r?dhPlace(r):'')+'</span></div></div>';
 }
 function dhCompetitors(c){

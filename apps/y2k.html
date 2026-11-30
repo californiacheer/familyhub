@@ -5517,6 +5517,11 @@ button.dh-b-tap b{font-size:14px;line-height:0;margin-left:1px;}
 .dh-k .r,.dh-cr .r{text-align:right;}
 .dh-k .r b,.dh-cr .r b{display:block;font-size:20px;font-weight:800;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums;}
 .dh-k .r span{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--text-muted);white-space:nowrap;}
+.dh-kp{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:start;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);}
+.dh-kp .c{margin-top:0;}
+.dh-kp .c a,.dh-k .dh-kp .r b,.dh-k .dh-kp .r span{color:var(--text-muted);}
+.dh-kp .c a{font-weight:500;}
+.dh-k .dh-kp .r b{font-size:17px;}
 .dh-gl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:14px 0 2px;border-top:1px solid var(--border);}
 .dh-body>.dh-gl:first-child{border-top:0;}
 .dh-cr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--border);}
@@ -5843,7 +5848,7 @@ function dhOpp(t){
 function dhLineup(c){
   var L=DH_LINEUPS[c.name], teams=dhLineupTeams(c).teams;
   if(!teams.length) return '<p class="dh-lpend">Division lineup pending</p>';
-  return (L.division?'<p class="dh-mut">'+dhEsc(L.division)+'</p>':'')+teams.map(function(t){ var g=(L.tags||{})[t.id]||{}; var h=dhOppNow(t,g.note); if(g.html) h=h.replace('<span class="c"><span class="none">No results yet this season</span></span>',''); return g.html?h.replace('</div><div class="r">',g.html+'</div><div class="r">'):h; }).join('');
+  return (L.division?'<p class="dh-mut">'+dhEsc(L.division)+'</p>':'')+teams.map(function(t){ var g=(L.tags||{})[t.id]||{}; var h=dhOppNow(t,g.note,g.now); return g.html?h.replace('</div><div class="r">',g.html+'</div><div class="r">'):h; }).join('');
 }
 function dhBidsOffered(c){ var b=DH_BIDP[c.name]||[], R=DH_BIDRACE[c.name], tap=dhRaceOn(c.name); return b.length?'<div class="dh-bp">'+b.map(function(x){ return tap&&x[0]===R.pill?'<button type="button" class="dh-b dh-b-tap '+x[0]+'" aria-label="'+DH_BT[x[0]]+' bid: see who we’re up against" onclick="dhBidRace('+JSON.stringify(c.name).replace(/"/g,'&quot;')+')">'+DH_BT[x[0]]+(x[1]?' · '+dhEsc(x[1]):'')+' <b aria-hidden="true">›</b></button>':dhBidPill(x[0],x[1]); }).join('')+'</div>':'<p class="dh-mut">No Youth Summit bids listed</p>'; }
 function dhComps(){
@@ -5882,7 +5887,7 @@ function dhResRows(){ return dhComps().past.map(dhResultRow).join('')||'<p class
 /* Lineups can also come from an event's team list: every team registered for that event in our Flex tier (D1/D2),
    with our size this season. Teams registered in our tier with no size posted are listed separately. */
 DH_LINEUPS['NCA All-Star Nationals'] = {fromRegistration:'NCA All-Star Nationals 2027', division:'D1 Youth Level 2 Flex Small · from the NCA team list'};
-DH_LINEUPS['ASCS Champs Grand Nationals'] = {division:'D1 Youth Level 2 Flex · Colorado team list (Nov 30)', teams:["rock-cheer-company-lava-girls", "steel-athletics-hydro", "steel-athletics-pop-rocks"], tags:{"rock-cheer-company-lava-girls": {"html": "<span class=\"c\"><a href=\"https://youtu.be/Kqybb3vHNXI\" target=\"_blank\" rel=\"noopener\">▶ This season: Spirit Showcase Denver, Nov 8</a></span><span class=\"ls\">Showcase · no scores posted</span>"}, "steel-athletics-hydro": {"html": "<span class=\"c\"><a href=\"https://youtu.be/WCLRw8mUsXE\" target=\"_blank\" rel=\"noopener\">▶ This season: Spirit Showcase Denver, Nov 8</a></span><span class=\"ls\">No scored results yet this season</span>"}, "steel-athletics-pop-rocks": {"html": "<span class=\"c\"><a href=\"https://youtu.be/lcBkJEUoc6Y\" target=\"_blank\" rel=\"noopener\">▶ This season: Spirit Showcase Denver, Nov 8</a></span><span class=\"ls\">No scored results yet this season</span>"}}};
+DH_LINEUPS['ASCS Champs Grand Nationals'] = {division:'D1 Youth Level 2 Flex · Colorado team list (Nov 30)', teams:["rock-cheer-company-lava-girls", "steel-athletics-hydro", "steel-athletics-pop-rocks"], tags:{"rock-cheer-company-lava-girls":{"now": {"label": "Spirit Showcase Denver, Nov 8", "url": "https://youtu.be/Kqybb3vHNXI", "note": "This season · no scores posted"}}, "steel-athletics-hydro":{"now": {"label": "Spirit Showcase Denver, Nov 8", "url": "https://youtu.be/WCLRw8mUsXE", "note": "This season · no scores posted"}}, "steel-athletics-pop-rocks":{"now": {"label": "Spirit Showcase Denver, Nov 8", "url": "https://youtu.be/lcBkJEUoc6Y", "note": "This season · no scores posted"}}}};
 function dhLineupTeams(c){
   var L=DH_LINEUPS[c.name]; if(!L) return {teams:[],pending:[]};
   if(!L.fromRegistration) return {teams:(L.teams||[]).map(function(id){return DH_TEAMS.filter(function(t){return t.id===id;})[0];}).filter(Boolean),pending:[]};
@@ -5902,12 +5907,14 @@ function dhByNow(a,b){ var x=dhResults(a)[0], y=dhResults(b)[0], ga=x?0:(dhLastN
 /* competitor row: this season's latest result (video link, score, placement) */
 /* competitor row: this season's latest result; if none yet, last season's NCA result (grayed, labeled) */
 function dhLastNCA(t){ return dhResults(t,DH_TEAM.lastSeason.season).filter(function(r){return /^NCA/.test(r.comp);})[0]||null; }
-function dhOppNow(t,note){
+function dhOppNow(t,note,now){
   var r=dhResults(t)[0], old=false;
   if(!r){ r=dhLastNCA(t)||dhResults(t,DH_TEAM.lastSeason.season)[0]||null; old=!!r; }
   var sc=r?dhNum(r.score):null, Y=DH_TEAM.division;
   var comp=r?(r.video&&r.video.url?dhLink({label:r.comp,url:r.video.url}):'<span>'+dhEsc(r.comp)+'</span>'):'<span class="none">No results yet this season</span>';
   var lab=old?'<span class="ls">Last season · '+dhSeasonName(DH_TEAM.lastSeason.season)+(r.divLabel&&r.divLabel!==dhDivName(Y).replace(' · D1','').replace('Youth Level 2','L2 Youth')?' · '+dhEsc(r.divLabel):'')+'</span>':'';
+  if(now&&(old||!r)){ var prev=r?'<div class="dh-kp"><div class="l"><span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(dhPlace(r))+'</span></div></div>':'';
+    return '<div class="dh-k dh-kv"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+dhLink(now)+'</span>'+(now.note?'<span class="ls">'+dhEsc(now.note)+'</span>':'')+'</div><div class="r"></div>'+prev+'</div>'; }
   return '<div class="dh-k'+(old||!r?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(r?dhPlace(r):'')+'</span></div></div>';
 }
 function dhCompetitors(c){
