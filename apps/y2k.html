@@ -2430,7 +2430,7 @@ function tlRender(){
     var g=groups[d].sort(function(a,b){ return (a.d2-b.d2)||(a.p<b.p?-1:1); });
     return '<div class="tl-h'+(d===TL_ME.div?' mine':'')+'">'+esc(d)+' <span>('+g.length+')</span></div>'+g.map(function(r){
       var us=/California All Stars-San Marcos/.test(r.p), me=us&&r.t===TL_ME.team;
-      return '<div class="tl-r'+(me?' me':(us?' us':''))+'"><div><b>'+esc(r.t)+'</b><small>'+esc(r.p)+' · '+esc(r.c)+', '+r.s+'</small></div><div class="tl-x">'+(r.d2?'<span class="tl-d2">D2</span>':'')+(r.n?'<span>'+r.n+' athletes</span>':'')+'</div></div>';
+      return '<div class="tl-r'+(me?' me':(us?' us':''))+'"><div><b>'+esc(r.t)+'</b><small>'+esc(r.p)+' · '+esc(r.c)+', '+r.s+'</small></div><div class="tl-x">'+(r.d2?'<span class="tl-d2">D2</span>':'')+'</div></div>';
     }).join('');
   }).join('') : '<p class="tt-note">No teams match.</p>';
   var c=document.getElementById('tlCount'); if(c) c.textContent=rows.length+' of '+CHAMPS_LIST.length+' teams';
@@ -2443,7 +2443,7 @@ function openTeamList(){
     '<div class="tl-tools"><input type="search" class="tl-q" placeholder="Search team, gym or division" value="'+TL_V.q.replace(/"/g,'&quot;')+'" oninput="TL_V.q=this.value;tlRender()">'
     +'<div class="tl-tog"><button type="button" data-m="0" class="'+(TL_V.mine?'':'on')+'" onclick="tlMine(false)">All teams</button><button type="button" data-m="1" class="'+(TL_V.mine?'on':'')+'" onclick="tlMine(true)">'+TL_ME.team+'’s division</button></div>'
     +'<small id="tlCount" class="tl-n"></small></div><div id="tlList"></div>'
-    +'<p class="tt-note">Athlete counts show only where the list has one. D2 marks D2 programs. San Marcos teams are highlighted. <a href="'+'champs-team-list-colorado.pdf'+'" target="_blank" rel="noopener">Original PDF</a> (opens outside the app).</p>';
+    +'<p class="tt-note">D2 marks D2 programs. San Marcos teams are highlighted. <a href="'+'champs-team-list-colorado.pdf'+'" target="_blank" rel="noopener">Original PDF</a> (opens outside the app).</p>';
   tlRender();
   document.getElementById('cmBack').classList.add('open');
   document.documentElement.style.overflow = 'hidden';
