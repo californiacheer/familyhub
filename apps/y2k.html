@@ -6061,7 +6061,7 @@ function dhBidRace(name){
     +'<p class="dh-mut">Only the score from this event counts. Y2K’s season high is 97.8.</p></div>';
   h+='<div class="dh-h">Registered teams · ranked by season high</div>'
     +'<p class="dh-mut">'+(P.registered+1)+' D1 Youth teams registered, including Y2K. '
-    +'Ties share a rank. '+(R.bid==='Full Paid'?'None of these teams had a Full Paid bid on Varsity’s Nov 18 list.':'Teams that already have a Partial or Full Paid bid can’t win this one. We haven’t checked who has one yet.')+'</p>';
+    +'Ties share a rank. '+(R.bid==='Full Paid'?'None of these teams had a Full Paid bid on Varsity’s Nov 18 list.':'Teams that already have a Partial or Full Paid bid can’t win this one. None of these teams had any Youth Summit bid on Varsity’s Nov 18 list or Cheer Theory’s tracker through Nov 22.')+'</p>';
   h+='<table class="dh-tb"><thead><tr><th class="rk">Rank</th><th>Team</th><th class="n">Score</th></tr></thead><tbody>'+P.ranked.map(dhRaceRow).join('')+'</tbody></table>';
   if(P.evaluation.length) h+='<div class="dh-h">Evaluation scores</div><p class="dh-mut">Evaluation divisions, so not ranked.</p><table class="dh-tb"><tbody>'+P.evaluation.map(dhRaceRow).join('')+'</tbody></table>';
   if(P.unscored.length) h+='<details class="dh-dd"><summary>No published score yet ('+P.unscored.length+')</summary><div class="dh-race-uns">'+P.unscored.map(function(x){ return '<div><b>'+dhEsc(x.team)+'</b><small>'+dhEsc(x.gym)+' · '+dhEsc(x.div)+(x.athletes?' · '+x.athletes+' athletes':'')+'</small>'+(x.nowVideo?'<small><a href="'+dhEsc(x.nowVideo)+'" target="_blank" rel="noopener">▶ Spirit Showcase Denver, Nov 8</a> · no scores posted</small>':'')+'</div>'; }).join('')+'</div></details>';
