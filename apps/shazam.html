@@ -336,11 +336,11 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
   font-size:14px; font-weight:800; letter-spacing:.1em; margin-top:4px;
   background:linear-gradient(90deg,#ffb156,#fff6e8,#ffb156); background-size:200% auto;
   -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:hubShimmer 2.5s linear infinite;
+  animation:hubShimmer 2.5s linear 4;
 }
 @keyframes hubShimmer{ to{ background-position:-200% center; } }
 .bolt-wrap{position:relative; width:56px; height:56px; margin:0 auto;}
-.bolt{width:100%; height:100%; animation:hubStrike 1.1s ease-in-out infinite; transform-origin:50% 20%;}
+.bolt{width:100%; height:100%; animation:hubStrike 1.1s ease-in-out 4; transform-origin:50% 20%;}
 @keyframes hubStrike{
   0%,100%{ transform:scale(1) rotate(0deg); filter:drop-shadow(0 0 6px rgba(255,140,20,.55)); }
   45%{ transform:scale(1.12) rotate(-4deg); filter:drop-shadow(0 0 18px rgba(255,160,40,.95)); }
@@ -349,7 +349,7 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 .glow-ring{
   position:absolute; inset:-12px; border-radius:50%;
   background:radial-gradient(circle, rgba(255,150,40,.35), transparent 70%);
-  animation:hubPulseRing 1.1s ease-in-out infinite;
+  animation:hubPulseRing 1.1s ease-in-out 4;
 }
 @keyframes hubPulseRing{
   0%,100%{ opacity:.3; transform:scale(.85); }
@@ -370,15 +370,15 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 }
 .coming-row.today .coming-date-block{
   background:var(--danger); border-color:var(--danger);
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .coming-row.today .coming-date-block span,
 .coming-row.today .coming-date-block b{ color:#fff; }
 .coming-row.today .coming-row-icon{
-  display:inline-block; animation:todayWiggle 1.6s ease-in-out infinite;
+  display:inline-block; animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-icon{
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-due{ color:var(--danger); font-weight:700; }
 @media (prefers-reduced-motion: reduce){
@@ -802,7 +802,7 @@ header.top:after{
 .tagline{font-size:25px;transform:rotate(-2deg);max-width:190px;color:#fff;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.35);}
 .header-star{opacity:.55;}
 
-.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06);}
+.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);box-shadow:0 1px 0 rgba(15,23,42,.06);}
 nav.tabs{justify-content:center;gap:4px;padding:0 8px;}
 nav.tabs button{min-width:80px;height:60px;color:#667085;font-size:11px;padding:11px 12px 10px;border-bottom-width:3px;transition:.18s ease;}
 nav.tabs button svg{width:19px;height:19px;}
@@ -1040,8 +1040,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
   .navbar-wrap{
     position:fixed; top:auto; left:0; right:0; bottom:0; z-index:50;
     border-top:1px solid #e4e7ec;border-bottom:0;box-shadow:0 -8px 22px rgba(15,23,42,.07);
-    background:rgba(255,255,255,.98); backdrop-filter:blur(14px);
-    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.98);     padding-bottom:max(10px, env(safe-area-inset-bottom));
   }
   nav.tabs{justify-content:flex-start;padding:0 4px;}
   nav.tabs button{min-width:68px;height:51px;font-size:9.5px;padding:8px 8px 7px;border-bottom:0;border-top:3px solid transparent;}
@@ -5379,7 +5378,7 @@ var DH_TEAMS = [{"id":"5-star-athletics-classy-crystals","gym":"5 Star Athletics
 var DH_BIDP = {"ASCS Champs Grand Nationals":[["partial","1 for D1"]],"TSN Super Six":[["wild","2 bids"]],"Spirit Sports":[["partial","2 bids"],["atlarge","6 bids"]]};
 var DH_DETAIL = {};
 var DH_BID = '';
-var DH_LINEUPS = {"ASCS Champs Grand Nationals":{"division":"D1 Youth Level 1 · Colorado team list (Nov 30), plus D2 programs in L1 Youth","teams":["cheer-athletics-denver-yet1","steele-athletics-northern-co-bombshells","knight-time-cheer-ace-of-hearts","the-texas-bandits-cadets"],"tags":{"knight-time-cheer-ace-of-hearts":{"note":"D2 program"},"the-texas-bandits-cadets":{"note":"D2 program"},"cheer-athletics-denver-yet1":{"html":"<span class=\"ls\">Latest score: 94.90, 7th at NCA 2026</span>"}}}};
+var DH_LINEUPS = {"ASCS Champs Grand Nationals": {"division": "D1 Youth Level 1, plus D2 programs in L1 Youth · Varsity’s Sat, Dec 19 order: Shazam performs 11:38 AM MT (10:38 AM California time)", "teams": ["cheer-athletics-denver-yet1", "steele-athletics-northern-co-bombshells", "knight-time-cheer-ace-of-hearts", "the-texas-bandits-cadets"], "tags": {"knight-time-cheer-ace-of-hearts": {"note": "D2 program", "html": "<span class=\"ls\">Performs Sat, Dec 19 · <b>11:54 AM MT</b></span>"}, "the-texas-bandits-cadets": {"note": "D2 program", "html": "<span class=\"ls\">Performs Sat, Dec 19 · <b>12:02 PM MT</b></span>"}, "cheer-athletics-denver-yet1": {"html": "<span class=\"ls\">Performs Sat, Dec 19 · <b>11:22 AM MT</b></span><span class=\"ls\">Latest score: 94.90, 7th at NCA 2026</span>"}, "steele-athletics-northern-co-bombshells": {"html": "<span class=\"ls\">Performs Sat, Dec 19 · <b>11:30 AM MT</b></span>"}}}};
 var DH_LASTWIN = {};
 var DH_ROSTERS = {};
 var DH_EVENT_BIDS = {"ASCS Champs Grand Nationals":[{"champ":"The Youth Summit","type":"partial","count":1,"tier":"D1","scope":"youth","note":"Goes to the highest-scoring D1 Youth team at this event: any level 1–5, Flex or not, any size."},{"champ":"The Youth Summit","type":"atlarge","count":3,"tier":"D1","scope":"youth","d2Realloc":null,"note":"The next 3 eligible D1 Youth teams get At-Large bids. If teams decline, the rest can go by score across D1 and D2."}],"Spirit Sports":[{"champ":"The Youth Summit","type":"partial","count":1,"tier":"D1","scope":"youth","note":"Goes to the highest-scoring D1 Youth team at this event: any level 1–5, Flex or not, any size."},{"champ":"The Youth Summit","type":"atlarge","count":3,"tier":"D1","scope":"youth","d2Realloc":null,"note":"The next 3 eligible D1 Youth teams get At-Large bids. D2 teams compete for their own."}],"TSN Super Six":[{"champ":"The Youth Summit","type":"wild","count":2,"tier":null,"scope":"youth","judges":true,"countLabel":"2 Youth bids · Judges’ choice","note":"2 Youth Wild Cards, judges’ choice. TSN doesn’t publish a D1/D2 split."}]};

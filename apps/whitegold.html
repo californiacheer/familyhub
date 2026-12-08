@@ -336,11 +336,11 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
   font-size:14px; font-weight:800; letter-spacing:.1em; margin-top:4px;
   background:linear-gradient(90deg,#96751a,#f0dca0,#96751a); background-size:200% auto;
   -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:hubShimmer 2.5s linear infinite;
+  animation:hubShimmer 2.5s linear 4;
 }
 @keyframes hubShimmer{ to{ background-position:-200% center; } }
 .bolt-wrap{position:relative; width:80px; height:68px; margin:0 auto;}
-.bolt{width:100%; height:100%; animation:hubStrike 1.1s ease-in-out infinite; transform-origin:50% 20%;}
+.bolt{width:100%; height:100%; animation:hubStrike 1.1s ease-in-out 4; transform-origin:50% 20%;}
 @keyframes hubStrike{
   0%,100%{ transform:scale(1) rotate(0deg); filter:drop-shadow(0 0 6px rgba(184,144,31,.55)); }
   45%{ transform:scale(1.12) rotate(-4deg); filter:drop-shadow(0 0 18px rgba(184,144,31,.85)); }
@@ -349,7 +349,7 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 .glow-ring{
   position:absolute; inset:-12px; border-radius:50%;
   background:radial-gradient(circle, rgba(184,144,31,.35), transparent 70%);
-  animation:hubPulseRing 1.1s ease-in-out infinite;
+  animation:hubPulseRing 1.1s ease-in-out 4;
 }
 @keyframes hubPulseRing{
   0%,100%{ opacity:.3; transform:scale(.85); }
@@ -370,15 +370,15 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 }
 .coming-row.today .coming-date-block{
   background:var(--danger); border-color:var(--danger);
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .coming-row.today .coming-date-block span,
 .coming-row.today .coming-date-block b{ color:#fff; }
 .coming-row.today .coming-row-icon{
-  display:inline-block; animation:todayWiggle 1.6s ease-in-out infinite;
+  display:inline-block; animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-icon{
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-due{ color:var(--danger); font-weight:700; }
 @media (prefers-reduced-motion: reduce){
@@ -803,7 +803,7 @@ header.top:after{
 .tagline{font-size:25px;transform:rotate(-2deg);max-width:190px;color:#fff;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.35);}
 .header-star{opacity:.55;}
 
-.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06);}
+.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);box-shadow:0 1px 0 rgba(15,23,42,.06);}
 nav.tabs{justify-content:center;gap:4px;padding:0 8px;}
 nav.tabs button{min-width:80px;color:#667085;font-size:11px;padding:11px 12px 10px;border-bottom-width:3px;transition:.18s ease;}
 nav.tabs button svg{width:19px;height:19px;}
@@ -1016,8 +1016,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
   .navbar-wrap{
     position:fixed; top:auto; left:0; right:0; bottom:0; z-index:100;
     border-top:1px solid #e4e7ec;border-bottom:0;box-shadow:0 -8px 22px rgba(15,23,42,.07);
-    background:rgba(255,255,255,.98); backdrop-filter:blur(14px);
-    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.98);     padding-bottom:max(10px, env(safe-area-inset-bottom));
   }
   nav.tabs{justify-content:flex-start;padding:0 4px;}
   nav.tabs button{min-width:68px;height:51px;font-size:9.5px;padding:8px 8px 7px;border-bottom:0;border-top:3px solid transparent;}
@@ -5319,7 +5318,7 @@ var DH_TEAMS = [{"id":"action-athletics-lush","gym":"Action Athletics","name":"L
 var DH_BIDP = {};
 var DH_DETAIL = {"TSN":{"more":[{"t":"Level 1 High Point Champs","d":"Highest Level 1 score at TSN, per the gym’s Nov 23 email. CALI also swept TSN and took overall champs."}]}};
 var DH_BID = '';
-var DH_LINEUPS = {"NCA All-Star Nationals":{"fromRegistration":"NCA All-Star Nationals 2027","division":"D1 Senior Level 1 Small · from the NCA team list"},"ASCS Champs Grand Nationals":{"division":"White Gold is the only D1 team in L1 Senior. D2 programs in the division:","teams":["the-texas-bandits-ambush","wildfires-sports-code-purple"],"tags":{"the-texas-bandits-ambush":{"note":"D2 program"},"wildfires-sports-code-purple":{"note":"D2 program","html":"<span class=\"c\"><a href=\"https://tv.varsity.com/video/14203651-cheer-spirit-colorado-wildfire-code-purple-2025-l1-senior-small-semis-2025-the-d2-summit\" target=\"_blank\" rel=\"noopener\">▶ 2025 D2 Summit</a></span><span class=\"ls\">May 2025 · listed then as Cheer Spirit Colorado – Wildfire</span>"}}}};
+var DH_LINEUPS = {"NCA All-Star Nationals": {"fromRegistration": "NCA All-Star Nationals 2027", "division": "D1 Senior Level 1 Small · from the NCA team list"}, "ASCS Champs Grand Nationals": {"division": "White Gold is the only D1 team in L1 Senior and performs Sat, Dec 19 at 3:24 PM MT (2:24 PM California time). D2 programs in the division:", "teams": ["the-texas-bandits-ambush", "wildfires-sports-code-purple"], "tags": {"the-texas-bandits-ambush": {"note": "D2 program", "html": "<span class=\"ls\">Performs Sat, Dec 19 · <b>3:32 PM MT</b></span>"}, "wildfires-sports-code-purple": {"note": "D2 program", "html": "<span class=\"ls\">Performs Sat, Dec 19 · <b>3:40 PM MT</b></span><span class=\"c\"><a href=\"https://tv.varsity.com/video/14203651-cheer-spirit-colorado-wildfire-code-purple-2025-l1-senior-small-semis-2025-the-d2-summit\" target=\"_blank\" rel=\"noopener\">▶ 2025 D2 Summit</a></span><span class=\"ls\">May 2025 · listed then as Cheer Spirit Colorado – Wildfire</span>"}}}};
 var DH_LASTWIN = {};
 var DH_ROSTERS = {};
 var DH_EVENT_BIDS = {};

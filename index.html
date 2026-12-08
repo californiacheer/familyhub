@@ -280,16 +280,16 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
   font-size:14px; font-weight:800; letter-spacing:.1em; margin-top:4px;
   background:linear-gradient(90deg,var(--brand-bright),#fff,var(--brand-bright)); background-size:200% auto;
   -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:hubShimmer 2.5s linear infinite;
+  animation:hubShimmer 2.5s linear 4;
 }
 @keyframes hubShimmer{ to{ background-position:-200% center; } }
 .spaceman-wrap{position:relative; width:64px; height:68px; margin:0 auto;}
-.spaceman{width:100%; height:100%; object-fit:contain; display:block; animation:hubFloat 2.4s ease-in-out infinite; filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));}
+.spaceman{width:100%; height:100%; object-fit:contain; display:block; animation:hubFloat 2.4s ease-in-out 4; filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));}
 @keyframes hubFloat{
   0%,100%{ transform:translateY(0) rotate(-3deg); }
   50%{ transform:translateY(-7px) rotate(3deg); }
 }
-.spark{position:absolute; border-radius:50%; background:var(--brand-bright); animation:hubTwinkle 1.6s ease-in-out infinite;}
+.spark{position:absolute; border-radius:50%; background:var(--brand-bright); animation:hubTwinkle 1.6s ease-in-out 4;}
 .spark.s1{width:5px; height:5px; top:0; left:-2px; animation-delay:.1s;}
 .spark.s2{width:4px; height:4px; top:8px; right:-4px; animation-delay:.5s;}
 .spark.s3{width:3px; height:3px; bottom:4px; left:4px; animation-delay:.9s;}
@@ -312,15 +312,15 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 }
 .coming-row.today .coming-date-block{
   background:var(--danger); border-color:var(--danger);
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .coming-row.today .coming-date-block span,
 .coming-row.today .coming-date-block b{ color:#fff; }
 .coming-row.today .coming-row-icon{
-  display:inline-block; animation:todayWiggle 1.6s ease-in-out infinite;
+  display:inline-block; animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-icon{
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-due{ color:var(--danger); font-weight:700; }
 @media (prefers-reduced-motion: reduce){
@@ -703,7 +703,7 @@ a{text-underline-offset:2px;}
 
 
 
-.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(15,23,42,.06);}
+.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);box-shadow:0 1px 0 rgba(15,23,42,.06);}
 nav.tabs{justify-content:center;gap:4px;padding:0 8px;}
 nav.tabs button{min-width:80px;height:60px;color:#667085;font-size:11px;padding:11px 12px 10px;border-bottom-width:3px;transition:.18s ease;}
 nav.tabs button svg{width:19px;height:19px;}
@@ -933,8 +933,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
   .navbar-wrap{
     position:fixed; top:auto; left:0; right:0; bottom:0; z-index:100;
     border-top:1px solid #e4e7ec;border-bottom:0;box-shadow:0 -8px 22px rgba(15,23,42,.07);
-    background:rgba(255,255,255,.98); backdrop-filter:blur(14px);
-    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.98);     padding-bottom:max(10px, env(safe-area-inset-bottom));
   }
   nav.tabs{justify-content:flex-start;padding:0 4px;}
   nav.tabs button{min-width:68px;height:51px;font-size:9.5px;padding:8px 8px 7px;border-bottom:0;border-top:3px solid transparent;}
@@ -1008,7 +1007,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
 .team-bar-name{font-family:'Oswald',system-ui,sans-serif; font-size:32px; font-weight:700; letter-spacing:-.3px; line-height:1;}
 .team-bar-sub{font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--brand-bright);}
 .team-bar.slim{padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0; border-bottom-width:3px;}
-.today-trophy{font-size:46px; line-height:1; position:relative; z-index:1; animation:hubFloat 2.4s ease-in-out infinite;}
+.today-trophy{font-size:46px; line-height:1; position:relative; z-index:1; animation:hubFloat 2.4s ease-in-out 4;}
 .hero-fact svg rect{fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
 .setup-note{margin:0; font-size:13.5px; color:var(--text-muted); line-height:1.5;}
 

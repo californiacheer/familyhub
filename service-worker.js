@@ -1,9 +1,9 @@
-// Fast open: pages wait at most 3 seconds for the network, then show the saved copy
+// Fast open: pages wait at most 1.5 seconds for the network, then show the saved copy
 // (the newer version still downloads in the background for next time).
 // Images are saved once and reused. Only complete downloads are ever saved.
 const CACHE_NAME = 'the-app-hub-v202612010123';
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./apps/y2k.html", "./apps/shazam.html", "./apps/whitegold.html", "./apps/sugar.html"];
-const WAIT_MS = 3000;
+const WAIT_MS = 1500;
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => Promise.all(CORE_ASSETS.map((u) => cache.add(new Request(u, {cache:'reload'})).catch(() => {})))));

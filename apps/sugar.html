@@ -336,16 +336,16 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
   font-size:14px; font-weight:800; letter-spacing:.1em; margin-top:4px;
   background:linear-gradient(90deg,#6fa0ff,#fff,#6fa0ff); background-size:200% auto;
   -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:hubShimmer 2.5s linear infinite;
+  animation:hubShimmer 2.5s linear 4;
 }
 @keyframes hubShimmer{ to{ background-position:-200% center; } }
 .spaceman-wrap{position:relative; width:64px; height:68px; margin:0 auto;}
-.spaceman{width:100%; height:100%; object-fit:contain; display:block; animation:hubFloat 2.4s ease-in-out infinite; filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));}
+.spaceman{width:100%; height:100%; object-fit:contain; display:block; animation:hubFloat 2.4s ease-in-out 4; filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));}
 @keyframes hubFloat{
   0%,100%{ transform:translateY(0) rotate(-3deg); }
   50%{ transform:translateY(-7px) rotate(3deg); }
 }
-.spark{position:absolute; border-radius:50%; background:#9fd2ff; animation:hubTwinkle 1.6s ease-in-out infinite;}
+.spark{position:absolute; border-radius:50%; background:#9fd2ff; animation:hubTwinkle 1.6s ease-in-out 4;}
 .spark.s1{width:5px; height:5px; top:0; left:-2px; animation-delay:.1s;}
 .spark.s2{width:4px; height:4px; top:8px; right:-4px; animation-delay:.5s;}
 .spark.s3{width:3px; height:3px; bottom:4px; left:4px; animation-delay:.9s;}
@@ -368,15 +368,15 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 }
 .coming-row.today .coming-date-block{
   background:var(--danger); border-color:var(--danger);
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .coming-row.today .coming-date-block span,
 .coming-row.today .coming-date-block b{ color:#fff; }
 .coming-row.today .coming-row-icon{
-  display:inline-block; animation:todayWiggle 1.6s ease-in-out infinite;
+  display:inline-block; animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-icon{
-  animation:todayWiggle 1.6s ease-in-out infinite;
+  animation:todayWiggle 1.6s ease-in-out 4;
 }
 .pay-card.due-today .pay-due{ color:var(--danger); font-weight:700; }
 @media (prefers-reduced-motion: reduce){
@@ -821,7 +821,7 @@ header.top{
 }
 .header-row,.hero-heart-deco,.brand,.logo-lockup,.logo-sugar,.logo-hub,.header-star,.header-deco{display:none!important;}
 
-.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(122,10,74,.08);}
+.navbar-wrap{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);box-shadow:0 1px 0 rgba(122,10,74,.08);}
 nav.tabs{justify-content:center;gap:4px;padding:0 8px;}
 nav.tabs button{min-width:80px;height:60px;color:#8d7a94;font-size:11px;padding:11px 12px 10px;border-bottom-width:3px;transition:.18s ease;}
 nav.tabs button svg{width:19px;height:19px;}
@@ -911,7 +911,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
 .sugar-badge-wrap{position:relative; width:64px; height:64px; margin:0 auto;}
 .sugar-badge-logo{
   width:100%; height:100%; display:block; object-fit:contain;
-  animation:sugarFloat 1.3s ease-in-out infinite; transform-origin:50% 50%;
+  animation:sugarFloat 1.3s ease-in-out 4; transform-origin:50% 50%;
 }
 @keyframes sugarFloat{
   0%,100%{ transform:translateY(0) rotate(-4deg) scale(1); filter:drop-shadow(0 3px 5px rgba(36,18,51,.35)) drop-shadow(0 0 6px rgba(255,224,77,.5)); }
@@ -920,7 +920,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
 .sugar-badge-wrap .glow-ring{
   position:absolute; inset:-12px; border-radius:50%;
   background:radial-gradient(circle, rgba(255,47,147,.35), transparent 70%);
-  animation:sugarPulseRing 1.3s ease-in-out infinite;
+  animation:sugarPulseRing 1.3s ease-in-out 4;
 }
 @keyframes sugarPulseRing{
   0%,100%{ transform:scale(.85); opacity:.5; }
@@ -1074,8 +1074,7 @@ main{max-width:1040px;padding:30px 24px 72px;}
     position:fixed; top:auto; left:0; right:0; bottom:0; z-index:50;
     border-top:1px solid #ffd9ec;border-bottom:0;border-radius:18px 18px 0 0;
     box-shadow:0 -10px 28px rgba(122,10,74,.18);
-    background:rgba(255,255,255,.98); backdrop-filter:blur(14px);
-    padding-bottom:max(10px, env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.98);     padding-bottom:max(10px, env(safe-area-inset-bottom));
   }
   nav.tabs{justify-content:flex-start;padding:7px 6px 3px;gap:2px;}
   nav.tabs button{min-width:72px;height:50px;font-size:10px;padding:8px 8px 7px;border-bottom:0;border-top:0;border-radius:13px;}
