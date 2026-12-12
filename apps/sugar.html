@@ -1525,6 +1525,11 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
 .eh-real small{display:block; color:var(--text-muted); font-size:12px; margin-top:2px;}
 
 .bk-cost{display:flex; flex-direction:column; gap:6px; margin-top:2px;}
+.flt-leg{display:flex; flex-direction:column; gap:6px; padding:8px 0; border-top:1px dashed var(--border);}
+.flt-leg:first-child{border-top:0; padding-top:0;}
+.flt-leg input[type=date],.flt-leg input[type=time]{min-width:0; width:100%; box-sizing:border-box;}
+.bk-cost-sum{font-size:13px;}
+.bk-cost-ln{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--text-muted);}
 .bk-cost .bud-money-in{border-radius:8px; background:var(--surface-2); padding:0 9px;}
 .bk-cost .bud-money-in input{font-size:12.5px; padding:6px 0; text-transform:none; letter-spacing:0; font-weight:400;}
 .bud-field select.cal-input{width:100%;}
@@ -1856,8 +1861,7 @@ function buildCalDescription(c, bk){
   if(c.flightSearch){
     if(bk.air){
       lines.push('Airfare: booked');
-      if(bk.airDetail) lines.push('Flight there: '+bk.airDetail);
-      if(bk.airBack) lines.push('Flight back: '+bk.airBack);
+      fltLegs(c, bk).forEach(l=>{ const t=fltLine(l); if(l.num || fmtT(l.dep) || fmtT(l.arr)) lines.push('Flight '+(l.w==='There'?'there':'back')+': '+t); });
       if(bk.airLink) lines.push('Flight confirmation: '+bk.airLink);
     } else {
       lines.push('Airfare: not booked yet');
@@ -2457,7 +2461,7 @@ function airlineAppLink(a){
   return {url:a.site, label:'Airline site'};
 }
 function flightToolsHtml(c, bk){
-  const legs = [{w:'There', v:bk.airDetail, d:c.travelStart}, {w:'Back', v:bk.airBack, d:c.travelEnd}];
+  const legs = fltLegs(c, bk).map(l=>({w:l.w, v:l.num, d:l.date, l:l}));
   let out = '';
   legs.forEach(l=>{
     const f = parseFlight(l.v);
@@ -2468,7 +2472,7 @@ function flightToolsHtml(c, bk){
     const chips = ['<a class="trv-chip" href="https://www.google.com/search?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">Flight status ↗</a>'];
     if(a) chips.push('<a class="trv-chip" href="https://www.flightaware.com/live/flight/'+a.icao+f.num+'" target="_blank" rel="noopener noreferrer">Live map ↗</a>');
     if(a){ const ap = airlineAppLink(a); chips.push('<a class="trv-chip" href="'+ap.url+'" target="_blank" rel="noopener noreferrer">'+ap.label+' ↗</a>'); }
-    out += '<div class="trv-leg"><span class="trv-leg-t">'+l.w+' · '+f.code+' '+f.num+(day?'<small>'+day+'</small>':'')+'</span>'+chips.join('')+'</div>';
+    out += '<div class="trv-leg"><span class="trv-leg-t">'+l.w+' · '+f.code+' '+f.num+'<small>'+fltWhen(l.l)+'</small></span>'+chips.join('')+'</div>';
   });
   if(!out) return '';
   return '<div class="trv-tools">'+out+'<div class="trv-note">Quick links only. They open Google, FlightAware or your airline for live gate and delay info.</div></div>';
@@ -2524,7 +2528,38 @@ function hotelToolsHtml(c, bk){
   }
   return '<div class="trv-tools"><div class="trv-leg">'+chip+'</div>'+note+'</div>';
 }
-function travelToggleRow(field, yes, detail, link, title, sub, placeholder, back, tools, cost, paid){
+/* Flight times, saved with My Travel. Times are the airport's local time, as printed on the ticket. */
+function fmtT(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return ''; let h=+t.split(':')[0], m=t.split(':')[1]; const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+m+' '+ap; }
+function fltLegs(c, bk){ return [
+  {w:'There', p:'air', num:String(bk.airDetail||'').trim(), date:bk.airDate||c.travelStart||c.start, dep:bk.airDep, arr:bk.airArr},
+  {w:'Back', p:'airBack', num:String(bk.airBack||'').trim(), date:bk.airBackDate||c.travelEnd||c.end, dep:bk.airBackDep, arr:bk.airBackArr}]; }
+function fltWhen(l){ const t=fmtT(l.dep), a=fmtT(l.arr); return [l.date?fmtDayDate(l.date):'', t&&a ? t+' → '+a : t ? 'Departs '+t : a ? 'Lands '+a : ''].filter(Boolean).join(' · '); }
+function fltLine(l){ return [l.num, fltWhen(l)].filter(Boolean).join(' · '); }
+function trvItinHtml(c, bk){
+  if(!c.flightSearch || !bk.air) return '';
+  const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return fltLegs(c, bk).filter(l=>l.num || fmtT(l.dep) || fmtT(l.arr)).map(l=>
+    '<div class="compx-row"><div class="compx-row-main"><div class="compx-row-title">Flight '+(l.w==='There'?'there':'back')+(l.num?' · '+esc(l.num):'')+'</div><div class="compx-row-sub">'+fltWhen(l)+(fmtT(l.dep)||fmtT(l.arr)?'':' · add times under My Travel')+'</div></div></div>').join('');
+}
+/* Flight and hotel costs logged on the Budget tab for a comp, so My Travel shows the same numbers. */
+function trvBudEx(slug, f){ if(!budgetOn()) return []; return loadBudget().expenses.filter(e=>e.comp===slug && e.type===(f==='air'?'flight':'hotel')); }
+function trvCostHtml(field, slug, cost, paid){
+  if(!budgetOn()) return '';
+  const ex = trvBudEx(slug, field);
+  if(ex.length > 1){
+    const tot = ex.reduce((s,e)=>s+(Number(e.amt)||0),0);
+    const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    return '<div class="bk-cost"><div class="flt-lbl">What it cost</div><div class="bk-cost-sum"><b>'+bMoney(tot, true)+'</b> from '+ex.length+' entries on your Budget tab</div>'+
+      ex.map(e=>'<div class="bk-cost-ln"><span>'+(e.date?fmtDate(e.date):'')+(e.note?' · '+esc(e.note):'')+'</span><span>'+bMoney(e.amt, true)+'</span></div>').join('')+
+      '<div class="trv-note">Change these on the Budget tab.</div></div>';
+  }
+  const e = ex[0];
+  const amt = e ? Number(e.amt)||0 : Number(cost)||0;
+  const pd = e ? (expStatus(e)==='paid' ? e.date : '') : ((paid===undefined && amt>0) ? isoFromDate(new Date()) : (paid||''));
+  const xa = e ? ' data-exp="'+e.id+'"' : '';
+  return '<div class="bk-cost"><div class="flt-pair"><label class="flt-lbl">What it cost<div class="bud-money-in"><span>$</span><input type="number" inputmode="decimal" min="0" step="0.01" data-field="'+field+'Cost"'+xa+' placeholder="Total (optional)" aria-label="What it cost" value="'+(amt>0?(amt%1?amt.toFixed(2):amt):'')+'"></div></label><label class="flt-lbl">Date paid<input type="date" class="booking-link-input" data-field="'+field+'Paid"'+xa+' aria-label="Date paid" value="'+pd+'"></label></div><div class="trv-note">'+(e ? 'Same entry as on your Budget tab. A change here updates it there.' : 'Goes straight to your Budget tab. Not paid yet? Clear the date and it shows as Upcoming.')+'</div></div>';
+}
+function travelToggleRow(field, yes, detail, link, title, sub, placeholder, back, tools, cost, paid, slug, c, bk){
   const safeDetail = (detail||'').replace(/"/g,'&quot;');
   const safeLink = (link||'').replace(/"/g,'&quot;');
   const safeBack = (back||'').replace(/"/g,'&quot;');
@@ -2541,10 +2576,10 @@ function travelToggleRow(field, yes, detail, link, title, sub, placeholder, back
     <div class="trv-rcpt"><label class="trv-rcpt-btn"><input type="file" accept="image/*" hidden data-rcpt="${field}" onchange="trvRcpt(this)">📷 ${field==='air'?'Fill in from a flight receipt or confirmation':'Fill in from a hotel receipt or confirmation'}</label><small class="trv-rcpt-msg" data-rcpt-msg="${field}"></small></div>
     <div class="compx-travel-detail ${yes?'show':''}">
       ${field==='air'
-        ? `<div class="flt-pair"><label class="flt-lbl">Flight there<input type="text" class="booking-link-input" data-field="airDetail" placeholder="e.g. DL 1234" value="${safeDetail}"></label><label class="flt-lbl">Flight back<input type="text" class="booking-link-input" data-field="airBack" placeholder="e.g. DL 5678" value="${safeBack}"></label></div>`
+        ? fltLegs(c||{}, bk||{}).map(l=>`<div class="flt-leg"><div class="flt-pair"><label class="flt-lbl">Flight ${l.w==='There'?'there':'back'}<input type="text" class="booking-link-input" data-field="${l.p==='air'?'airDetail':'airBack'}" placeholder="e.g. DL ${l.w==='There'?'1234':'5678'}" value="${l.p==='air'?safeDetail:safeBack}"></label><label class="flt-lbl">Date<input type="date" class="booking-link-input" data-field="${l.p}Date" value="${l.date||''}"></label></div><div class="flt-pair flt-3"><label class="flt-lbl">Departs<input type="time" class="booking-link-input" data-field="${l.p}Dep" value="${(bk||{})[l.p+'Dep']||''}"></label><label class="flt-lbl">Lands<input type="time" class="booking-link-input" data-field="${l.p}Arr" value="${(bk||{})[l.p+'Arr']||''}"></label></div></div>`).join('')+'<div class="trv-note">Times are local, as printed on your ticket.</div>'
         : `<input type="text" class="booking-link-input" data-field="${field}Detail" placeholder="${placeholder}" value="${safeDetail}">`}
       <input type="text" class="booking-link-input" data-field="${field}Link" placeholder="Confirmation link or number (optional)" value="${safeLink}">
-      ${budgetOn() ? `<div class="bk-cost"><div class="flt-pair"><label class="flt-lbl">What it cost<div class="bud-money-in"><span>$</span><input type="number" inputmode="decimal" min="0" step="0.01" data-field="${field}Cost" placeholder="Total (optional)" aria-label="What it cost" value="${Number(cost)>0?Number(cost):''}"></div></label><label class="flt-lbl">Date paid<input type="date" class="booking-link-input" data-field="${field}Paid" aria-label="Date paid" value="${(paid===undefined && Number(cost)>0) ? isoFromDate(new Date()) : (paid||'')}"></label></div><div class="trv-note">Goes straight to your Budget tab. Not paid yet? Clear the date and it shows as Upcoming.</div></div>` : ''}
+      ${trvCostHtml(field, slug, cost, paid)}
       ${confirmHtml(link)}
       ${tools||''}
     </div>`;
@@ -2656,6 +2691,9 @@ function renderComps(){
         </div>`;
       }
 
+      const itin = trvItinHtml(c, bk);
+      if(itin) sectionsHtml += `<div class="compx-section"><div class="compx-section-label"><span class="cxl-ic">${ICON_PLANE}</span>My Flights</div>${itin}</div>`;
+
       let hotelModule = null;
       if(c.bookingDate || (c.bookingLinks && c.bookingLinks.length)){
         const primary = c.bookingLinks && c.bookingLinks[0];
@@ -2701,8 +2739,8 @@ function renderComps(){
 
       if(c.flightSearch || c.housing){
         let travelRows = '';
-        if(c.flightSearch) travelRows += travelToggleRow('air', !!bk.air, bk.airDetail, bk.airLink, 'Booked your flight?', 'Once you say yes, log both flight numbers (like DL 1234) for the family calendar and get quick status links.', 'Airline / flight # (optional)', bk.airBack, flightToolsHtml(c, bk), bk.airCost, bk.airPaid);
-        if(c.housing) travelRows += travelToggleRow('hotel', !!bk.hotel, bk.hotelDetail, bk.hotelLink, 'Booked your hotel?', 'Once you say yes, you can log the hotel name for the family calendar.', 'Hotel name (optional)', '', hotelToolsHtml(c, bk), bk.hotelCost, bk.hotelPaid);
+        if(c.flightSearch) travelRows += travelToggleRow('air', !!bk.air, bk.airDetail, bk.airLink, 'Booked your flight?', 'Once you say yes, add your flight numbers and times. They show on this card, in the family calendar and as quick status links.', 'Airline / flight # (optional)', bk.airBack, flightToolsHtml(c, bk), bk.airCost, bk.airPaid, slug, c, bk);
+        if(c.housing) travelRows += travelToggleRow('hotel', !!bk.hotel, bk.hotelDetail, bk.hotelLink, 'Booked your hotel?', 'Once you say yes, you can log the hotel name for the family calendar.', 'Hotel name (optional)', '', hotelToolsHtml(c, bk), bk.hotelCost, bk.hotelPaid, slug, c, bk);
         sectionsHtml += `<div class="compx-section" data-slug="${slug}">
           <div class="compx-section-label"><span class="cxl-ic">${ICON_CHECK}</span>My Travel</div>
           ${travelRows}
@@ -2774,6 +2812,17 @@ function renderComps(){
       const state = loadBooking();
       state[slug] = state[slug] || {};
       const fld = inp.dataset.field, val = inp.value.trim();
+      if(inp.dataset.exp && /(Cost|Paid)$/.test(fld)){
+        const b = loadBudget(), e = b.expenses.find(x=>x.id===inp.dataset.exp);
+        if(e){
+          if(/Cost$/.test(fld)){ const n = Math.max(0, Math.round((parseFloat(val)||0)*100)/100); if(n) e.amt = n; else b.expenses = b.expenses.filter(x=>x!==e); }
+          else if(val){ e.date = val; delete e.status; }
+          else { e.status = 'planned'; }
+          saveBudget(b);
+        }
+        renderComps(); if(typeof renderBudget === 'function') renderBudget();
+        return;
+      }
       if(/Cost$/.test(fld)){
         const n = Math.max(0, Math.round((parseFloat(val)||0)*100)/100), pf = fld.replace(/Cost$/, 'Paid');
         state[slug][fld] = n || '';
@@ -3700,7 +3749,7 @@ function budgetItems(){
       if(!bk[m[0]] || !(amt > 0)) return;
       if(b.expenses.some(e=>e.comp===slug && e.type===m[1])) return;
       const pd = bk[m[0]+'Paid'], day = pd === undefined ? today : pd, at = c.travelStart || c.start;
-      items.push({key:'k:'+m[1]+':'+slug, cat:m[2], label: m[1]==='flight' ? 'Flight — '+c.name : c.name+(bk.hotelDetail ? ' · '+bk.hotelDetail : ''), amt:amt, date: day || at, status: (day ? day <= today : at <= today) ? 'paid' : 'planned', src:'booking', comp:slug, type:m[1], bkf:m[0]});
+      items.push({key:'k:'+m[1]+':'+slug, cat:m[2], label: m[1]==='flight' ? 'Flight — '+c.name+([bk.airDetail,bk.airBack].filter(Boolean).length ? ' · '+[bk.airDetail,bk.airBack].filter(Boolean).join(', ') : '') : c.name+(bk.hotelDetail ? ' · '+bk.hotelDetail : ''), amt:amt, date: day || at, status: (day ? day <= today : at <= today) ? 'paid' : 'planned', src:'booking', comp:slug, type:m[1], bkf:m[0]});
     });
   });
   const plan = activePlan().privates;
@@ -3872,6 +3921,7 @@ function trvFromExpense(rec){
     else { const fl = trvFlights(rec.note); if(fl[0] && !s.airDetail) s.airDetail = fl[0]; if(fl[1] && !s.airBack) s.airBack = fl[1]; }
   }
   if(rec.conf && !s[f+'Link']) s[f+'Link'] = rec.conf;
+  delete s[f+'Cost']; delete s[f+'Paid'];
   saveBooking(st);
 }
 function removeExpense(id){
@@ -3892,11 +3942,11 @@ function compBudgetSection(c, slug){
     '<button type="button" class="bud-tbtn'+(ghost?' ghost':'')+'" onclick="openExpenseSheet({comp:\''+slug+'\',type:\''+type+'\',origin:\'comp\''+(extra||'')+'})">'+btn+'</button></div>';
   const rows = [];
   if(c.flightSearch){
-    const v = sum(['flight']);
+    const v = sum(['flight']) || (bk.air ? Number(bk.airCost)||0 : 0);
     rows.push(row('Flights', v ? 'Logged' : (bk.air ? 'Marked booked — add what you paid' : 'Not logged yet'), v, 'flight', v?'+ Add':'Add cost', !!v));
   }
-  if(c.housing==='required' || bk.hotel || sum(['hotel'])){
-    const v = sum(['hotel']);
+  if(c.housing==='required' || bk.hotel || sum(['hotel']) || Number(bk.hotelCost)>0){
+    const v = sum(['hotel']) || (bk.hotel ? Number(bk.hotelCost)||0 : 0);
     rows.push(row('Hotel', v ? 'Logged' : (bk.hotel ? 'Marked booked — add what you paid' : 'Not logged yet'), v, 'hotel', v?'+ Add':'Add cost', !!v));
   }
   if(c.travel==='local' || c.travel==='overnight' || c.travel==='required'){
