@@ -3158,6 +3158,7 @@ document.getElementById('checklistToggle').addEventListener('click', (e)=>{
 document.getElementById('tabs').addEventListener('click', (e)=>{
   const btn = e.target.closest('button[data-tab]');
   if(!btn) return;
+  renderRest();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
@@ -4725,19 +4726,23 @@ renderHero();
 renderStandouts();
 renderFeed();
 renderUpcomingEvents();
-renderComps();
-renderPractice();
-renderClosures();
-renderOpenGym();
-renderFundraisers();
-
-renderFaq();
-renderPhotos();
-renderCalendar();
-document.querySelectorAll('#checklistToggle .seg-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===checklistView));
-renderChecklist();
-syncBudgetUI();
-renderBudget();
+/* Other tabs render right after the home screen first appears (or as soon as a tab is opened) */
+var __restDone=false;
+function renderRest(){ if(__restDone) return; __restDone=true;
+  renderComps();
+  renderPractice();
+  renderClosures();
+  renderOpenGym();
+  renderFundraisers();
+  renderFaq();
+  renderPhotos();
+  renderCalendar();
+  document.querySelectorAll('#checklistToggle .seg-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===checklistView));
+  renderChecklist();
+  syncBudgetUI();
+  renderBudget();
+}
+requestAnimationFrame(function(){ setTimeout(renderRest,0); });
 (function(){
   var ico = document.getElementById('icoRebel');
   if(ico && customIcons.rebel_logo){ ico.outerHTML = '<img loading="lazy" decoding="async" class="ico-img" src="'+customIcons.rebel_logo+'" alt="">'; }
@@ -4903,7 +4908,7 @@ function hsRenderSettings(){
   if(typeof budgetOffered==='function' && budgetOffered()){
     html+='<label class="set-row"><span class="set-copy"><b>Track my budget</b><small>Adds a private Budget tab. Saved only on this phone.</small></span><span class="bud-switch"><input type="checkbox" '+(loadBudget().enabled?'checked':'')+' onchange="hsBudget(this.checked)" aria-label="Track my budget"><span class="bud-slider"></span></span></label>';
   }
-  if(document.getElementById('panel-rivals')){ html+='<label class="set-row"><span class="set-copy"><b>Die Hards tab</b><small>Season results and the teams we compete against. Saved only on this phone.</small></span><span class="bud-switch"><input type="checkbox" '+(hsRivalsOn()?'checked':'')+' onchange="hsRivals(this.checked)" aria-label="Die Hards tab"><span class="bud-slider"></span></span></label>'; }
+  if(document.getElementById('panel-rivals')){ html+='<label class="set-row"><span class="set-copy"><b>Die Hards tab</b><small>Season results and the teams we compete against. Saved only on this phone.</small></span><span class="bud-switch"><input type="checkbox" '+((typeof hsRivalsOn==='function'&&hsRivalsOn())?'checked':'')+' onchange="dhLoad();hsRivals(this.checked)" aria-label="Die Hards tab"><span class="bud-slider"></span></span></label>'; }
   html+='<div class="set-h">Home tab</div><p class="set-note">Choose what shows on Home and the order. This is just for you.</p><div class="set-list">';
   order.forEach(function(k,i){
     var g=HS_GROUPS.filter(function(x){return x.key===k;})[0]; if(!g) return;
@@ -5331,7 +5336,7 @@ details[open]>summary .dh-tg::after{content:' \25B4';}
 @media (max-width:340px){ .dh-pr,.dh-pax{grid-template-columns:92px minmax(0,1fr) 42px;column-gap:8px;} .dh-row{grid-template-columns:42px minmax(0,1fr) auto;column-gap:10px;} }
 </style>
 
-<script>
+<script type="text/plain" id="dh-src">
 /* ===== Die Hards tab: season results + competitors (optional, turned on in Settings) ===== */
 var DH_CFG={champ:'The Summit',champShort:'Summit',label:'Senior Level 1',otherLabel:'Senior Level 1 Flex',ageLevel:'Senior Level 1',regRe:/^L1 Senior$/,regDiv:'L1 Senior',regShort:'L1 Senior',lastRe:/^NCA/,regOpts:[['l1senior','L1 Senior'],['none','Not registered']],champWins:[['nca',/^NCA/,'Won NCA'],['summit',/^The Summit/,'Won The Summit'],['d2',/D2 Summit/,'Won D2 Summit']]};
 var DH_DIVISIONS = {};
@@ -5813,6 +5818,7 @@ function hsRivals(on){ var s=hsLoad(); s.rivals=!!on; hsSave(s); hsSyncRivals();
 (function(){ hsSyncRivals(); })();
 
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(){});});}</script>
+<script>/* Die Hards code and data run just after the page appears, so the app opens faster */function dhLoad(){if(window.__dhOn)return;window.__dhOn=1;var s=document.getElementById('dh-src');if(!s)return;var x=document.createElement('script');x.text=s.textContent;document.body.appendChild(x);try{renderComps();}catch(e){}}addEventListener('load',function(){setTimeout(dhLoad,250);});</script>
+<script>if('serviceWorker' in navigator){(function(){var t0=Date.now(),touched=false;['pointerdown','keydown','touchmove'].forEach(function(e){addEventListener(e,function(){touched=true;},{passive:true});});navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.type!=='app-updated')return;if(!touched&&Date.now()-t0<6000){location.reload();return;}if(document.getElementById('appUpd'))return;var b=document.createElement('button');b.id='appUpd';b.type='button';b.textContent='Updated · tap to refresh';b.onclick=function(){location.reload();};b.style.cssText='position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;white-space:nowrap;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui,-apple-system,sans-serif;background:#111;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)';document.body.appendChild(b);});var hid=0;document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>300000){t0=Date.now();touched=false;fetch(location.href,{cache:'no-cache'}).catch(function(){});}});addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(){});setTimeout(function(){var w=navigator.serviceWorker.controller;if(w)w.postMessage({type:'hello',since:performance.timeOrigin});},1500);});})();}</script>
 </body>
 </html>
