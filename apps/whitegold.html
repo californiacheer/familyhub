@@ -2774,6 +2774,15 @@ function renderComps(){
       });
     });
   });
+  /* Save right away, but redraw only after the field is left: iPhone date and time wheels report changes
+     while still open, and redrawing then would close the picker mid-choice. */
+  function trvRerender(inp){
+    const go = ()=>{ renderComps(); if(typeof renderBudget === 'function') renderBudget(); };
+    if(document.activeElement !== inp) return go();
+    if(inp._trvWait) return;
+    inp._trvWait = true;
+    inp.addEventListener('blur', ()=>{ inp._trvWait = false; setTimeout(go, 0); }, {once:true});
+  }
   document.querySelectorAll('.compx-travel-detail input').forEach(inp=>{
     inp.addEventListener('change', ()=>{
       const section = inp.closest('.compx-section');
@@ -2789,7 +2798,7 @@ function renderComps(){
           else { e.status = 'planned'; }
           saveBudget(b);
         }
-        renderComps(); if(typeof renderBudget === 'function') renderBudget();
+        trvRerender(inp);
         return;
       }
       if(/Cost$/.test(fld)){
@@ -2798,7 +2807,7 @@ function renderComps(){
         if(n && state[slug][pf] === undefined) state[slug][pf] = isoFromDate(new Date());
       } else { state[slug][fld] = val; }
       saveBooking(state);
-      renderComps(); if(typeof renderBudget === 'function') renderBudget();
+      trvRerender(inp);
     });
   });
   updateExpandCollapseLabel();
