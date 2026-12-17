@@ -21,7 +21,7 @@
 @keyframes splDot{0%,100%{opacity:.2}50%{opacity:1}}
 @keyframes splAuto{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#spl *{animation:none!important}}
-</style>
+.exp-card{position:relative;}.exp-x{position:absolute;top:14px;right:14px;}</style>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#1688f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1709,7 +1709,7 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
 
 <div class="exp-sheet" id="expSheet" hidden role="dialog" aria-modal="true" aria-labelledby="expTitle">
   <div class="exp-card">
-    <h2 id="expTitle">Add an expense</h2>
+    <button type="button" class="est-x exp-x" aria-label="Close" onclick="document.getElementById('expCancel').click()">×</button><h2 id="expTitle">Add an expense</h2>
     <div class="rcpt" id="rcptBox">
       <button type="button" class="rcpt-btn" id="rcptBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scan a receipt</button>
       <input type="file" accept="image/*" id="rcptFile" hidden>
@@ -2366,7 +2366,7 @@ function openTeamList(){
     '<div class="tl-tools"><input type="search" class="tl-q" placeholder="Search team, gym or division" value="'+TL_V.q.replace(/"/g,'&quot;')+'" oninput="TL_V.q=this.value;tlRender()">'
     +'<div class="tl-tog"><button type="button" data-m="0" class="'+(TL_V.mine?'':'on')+'" onclick="tlMine(false)">All teams</button><button type="button" data-m="1" class="'+(TL_V.mine?'on':'')+'" onclick="tlMine(true)">'+TL_ME.team+'’s division</button></div>'
     +'<small id="tlCount" class="tl-n"></small></div><div id="tlList"></div>'
-    +'<p class="tt-note">D2 marks D2 programs. San Marcos teams are highlighted. <a href="'+'champs-team-list-colorado.pdf'+'" target="_blank" rel="noopener">Original PDF</a> (opens outside the app).</p>';
+    +'<p class="tt-note">D2 marks D2 programs. San Marcos teams are highlighted. <a href="'+'champs-team-list-colorado.pdf'+'" target="_blank" rel="noopener">Original PDF</a>.</p>';
   tlRender();
   document.getElementById('cmBack').classList.add('open');
   document.documentElement.style.overflow = 'hidden';
@@ -5913,5 +5913,62 @@ function hsRivals(on){ var s=hsLoad(); s.rivals=!!on; hsSave(s); hsSyncRivals();
 </script>
 <script>/* Die Hards code and data run just after the page appears, so the app opens faster */function dhLoad(){if(window.__dhOn)return;window.__dhOn=1;var s=document.getElementById('dh-src');if(!s)return;var x=document.createElement('script');x.text=s.textContent;document.body.appendChild(x);try{renderComps();}catch(e){}}addEventListener('load',function(){setTimeout(dhLoad,250);});</script>
 <script>if('serviceWorker' in navigator){(function(){var t0=Date.now(),touched=false;['pointerdown','keydown','touchmove'].forEach(function(e){addEventListener(e,function(){touched=true;},{passive:true});});navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.type!=='app-updated')return;if(!touched&&Date.now()-t0<6000){location.reload();return;}if(document.getElementById('appUpd'))return;var b=document.createElement('button');b.id='appUpd';b.type='button';b.textContent='Updated · tap to refresh';b.onclick=function(){location.reload();};b.style.cssText='position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;white-space:nowrap;border:0;border-radius:999px;padding:10px 18px;font:600 14px system-ui,-apple-system,sans-serif;background:#111;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)';document.body.appendChild(b);});var hid=0;document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>300000){t0=Date.now();touched=false;fetch(location.href,{cache:'no-cache'}).catch(function(){});}});addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(){});setTimeout(function(){var w=navigator.serviceWorker.controller;if(w)w.postMessage({type:'hello',since:performance.timeOrigin});},1500);});})();}</script>
+<style>
+#pdfV{position:fixed;inset:0;z-index:100000;background:#2a2d34;display:none;flex-direction:column;}
+#pdfV.on{display:flex;}
+#pdfV .pv-h{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#15171c;color:#fff;flex:none;}
+#pdfV .pv-t{flex:1;min-width:0;font:600 15px/1.3 system-ui,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#pdfV .pv-b{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 20px/40px system-ui,sans-serif;text-align:center;padding:0;cursor:pointer;}
+#pdfV .pv-x{background:#fff;color:#15171c;font-size:22px;}
+#pdfV .pv-s{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 8px calc(16px + env(safe-area-inset-bottom));}
+#pdfV .pv-p{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+#pdfV .pv-m{color:#fff;text-align:center;font:15px/1.5 system-ui,sans-serif;padding:40px 20px;}
+#pdfV .pv-m a{color:#9cc3ff;}
+</style>
+<div id="pdfV" role="dialog" aria-modal="true" aria-labelledby="pdfVt"><div class="pv-h"><div class="pv-t" id="pdfVt">PDF</div><button type="button" class="pv-b" id="pdfVo" aria-label="Zoom out">−</button><button type="button" class="pv-b" id="pdfVi" aria-label="Zoom in">+</button><button type="button" class="pv-b pv-x" id="pdfVx" aria-label="Close">✕</button></div><div class="pv-s" id="pdfVs"></div></div>
+<script>
+(function(){
+  var V=document.getElementById('pdfV'),S=document.getElementById('pdfVs'),T=document.getElementById('pdfVt');
+  var lib=null,doc=null,zoom=1,run=0,prevOverflow='';
+  function load(){ if(!lib) lib=import('./pdfjs/pdf.min.mjs').then(function(m){ m.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.mjs'; return m; }); return lib; }
+  function msg(h){ S.innerHTML='<div class="pv-m">'+h+'</div>'; }
+  function close(){ V.classList.remove('on'); run++; S.innerHTML=''; if(doc){ try{doc.destroy();}catch(e){} doc=null; } document.body.style.overflow=prevOverflow; }
+  function render(){
+    var my=++run; if(!doc) return; S.innerHTML='';
+    var w=Math.max(200,(S.clientWidth||window.innerWidth)-16)*zoom, dpr=Math.min(window.devicePixelRatio||1,2.5);
+    var i=1;
+    (function next(){
+      if(my!==run||!doc||i>doc.numPages) return;
+      doc.getPage(i++).then(function(pg){
+        if(my!==run) return;
+        var v1=pg.getViewport({scale:1}), sc=w/v1.width, vp=pg.getViewport({scale:sc*dpr});
+        var c=document.createElement('canvas'); c.className='pv-p'; c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+        c.style.width=Math.floor(v1.width*sc)+'px'; c.style.height=Math.floor(v1.height*sc)+'px';
+        S.appendChild(c);
+        return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      }).then(next,next);
+    })();
+  }
+  window.openPdfViewer=function(url,title){
+    prevOverflow=document.body.style.overflow; document.body.style.overflow='hidden';
+    T.textContent=title||'PDF'; zoom=1; V.classList.add('on'); var my=++run;
+    msg('Opening…');
+    load().then(function(m){ return m.getDocument({url:url,standardFontDataUrl:'./pdfjs/standard_fonts/'}).promise; })
+      .then(function(d){ if(my!==run){ d.destroy(); return; } doc=d; render(); })
+      .catch(function(){ if(my!==run) return; msg('This PDF couldn’t open here.<br><a href="'+url.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">Open it in your browser →</a>'); });
+  };
+  document.getElementById('pdfVx').onclick=close;
+  document.getElementById('pdfVi').onclick=function(){ if(zoom<3){ zoom=Math.round((zoom+0.5)*10)/10; render(); } };
+  document.getElementById('pdfVo').onclick=function(){ if(zoom>1){ zoom=Math.max(1,zoom-0.5); render(); } };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&V.classList.contains('on')) close(); });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]'); if(!a||V.contains(a)) return;
+    var u; try{ u=new URL(a.getAttribute('href'),location.href); }catch(x){ return; }
+    if(u.origin!==location.origin||!/\.pdf$/i.test(u.pathname)) return;
+    e.preventDefault(); e.stopPropagation();
+    openPdfViewer(u.href,(a.textContent||'').replace(/[→›]/g,'').replace(/\s*\(PDF\)\s*/i,' ').trim()||'PDF');
+  },true);
+})();
+</script>
 </body>
 </html>
