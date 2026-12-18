@@ -6157,7 +6157,8 @@ function dhBidSection(c){
   var head='<div class="compx-section"><div class="compx-section-label"><span class="cxl-ic">'+ICON_CHECK+'</span>Bid Competition</div>';
   if(!bids.length) return head+'<p class="dh-lpend">Bid details unconfirmed</p></div>';
   var y=dhBidBefore(dhY2K(),c.start), sel=DH_BIDSEL[c.name]; if(sel==null||!bids[sel]) sel=DH_BIDSEL[c.name]=0;
-  var pills=bids.map(function(b,i){ return '<button type="button" class="dh-b dh-b-pick '+b.type+(i===sel?' on':'')+'" aria-pressed="'+(i===sel)+'" onclick="dhPickBid(\''+slug+'\','+JSON.stringify(c.name).replace(/"/g,'&quot;')+','+i+')">'+DH_BT[b.type]+' · '+dhEsc(dhBidCount(b))+'</button>'; }).join('');
+  var R=DH_BIDRACE[c.name], race=dhRaceOn(c.name), nm=JSON.stringify(c.name).replace(/"/g,'&quot;');
+  var pills=bids.map(function(b,i){ var r=race&&R&&b.type===R.pill; return '<button type="button" class="dh-b dh-b-pick '+b.type+(i===sel?' on':'')+'" aria-pressed="'+(i===sel)+'"'+(r?' aria-label="'+DH_BT[b.type]+' bid: see who we’re up against"':'')+' onclick="dhPickBid(\''+slug+'\','+nm+','+i+')'+(r?';dhBidRace('+nm+')':'')+'">'+DH_BT[b.type]+' · '+dhEsc(dhBidCount(b))+(r?' <b aria-hidden="true">›</b>':'')+'</button>'; }).join('');
   return head+(y?'<p class="dh-mut">'+dhEsc(DH_TEAM.name)+' enters holding '+DH_BT[y]+'.</p>':'')
     +'<div class="dh-bp" id="dhbp-'+slug+'">'+pills+'</div><p class="dh-bc-note" id="dhbc-'+slug+'">'+dhEsc(bids[sel].note||'')+'</p></div>';
 }
