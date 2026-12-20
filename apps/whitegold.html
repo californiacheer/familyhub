@@ -5588,7 +5588,7 @@ function dhSection(t){
   var wasOurs=dhWasOurs(t);
   if(d&&(d.age!==Y.age||d.level!==Y.level)) return null;
   var full=!!(d&&d.tier&&d.size);
-  if(wasOurs&&!full) return 'watch';
+  if(wasOurs&&!full&&!(d&&((d.tier&&d.tier!==Y.tier)||(d.flex!=null&&!!d.flex!==!!Y.flex)))) return 'watch';  /* teams confirmed in another tier or Flex type leave the watch list */
   if(d&&d.tier==='D2') return 'd2';
   if(d&&d.tier==='D1') return dhDivEq(d,Y)?'div':'d1';
   if(d&&d.size===Y.size&&!!d.flex===!!Y.flex) return 'maybe';
@@ -5667,7 +5667,7 @@ function dhCard(t){
   var W=dhChampShown(t), L=W||dhLatest(t), r=L&&L.r, sc=r?dhNum(r.score):null, bid=dhTopBid(t);
   var comp=r?(r.video&&r.video.url?dhLink({label:r.comp,url:r.video.url}):'<span>'+dhEsc(r.comp)+'</span>'):'<span class="none">No result recorded</span>';
   var place=r?(dhPlace(r)||''):'';
-  return '<div class="dh-k'+(t.us?' us':'')+(r&&!L.now&&!W?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'
+  return '<div class="dh-k'+(t.us?' us':'')+(r&&!L.now&&!W?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')
     +(bid?'<span class="bp">'+dhBidPill(bid)+'</span>':'')
     +'<span class="c">'+comp+'</span>'+(r&&!L.now?'<span class="ls">'+(W?W.win+' · ':'')+'Last season · '+dhSeasonName(L.season)+'</span>':'')+'</div>'
     +'<div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(place)+'</span></div></div>';
@@ -5683,7 +5683,7 @@ function dhPlace2(t){
   if(t.us) return {sec:'our'};
   var d=dhCurDiv(t), w=dhSection(t)==='watch';
   if(w) return {sec:'watch'};
-  if(!d||d.age!==DH_TEAM.division.age||d.level!==DH_TEAM.division.level){ var ld=dhLastDiv(t); if(!ld) return null; return {sec:'past', grp:dhDivName(ld)+(d?' · now '+d.age+' L'+d.level:'')}; }
+  if(!d||d.age!==DH_TEAM.division.age||d.level!==DH_TEAM.division.level){ if(d) return null; /* moved to another age or level: not a competitor */ var ld=dhLastDiv(t); if(!ld) return null; return {sec:'past', grp:dhDivName(ld)+(d?' · now '+d.age+' L'+d.level:'')}; }
   var tier=d.tier||'D1/D2 unconfirmed';
   if(d.prep) return {sec:'prep', grp:d.prep+' Prep \u00B7 '+tier};
   if(!!d.flex!==!!DH_TEAM.division.flex) return {sec:'nonflex', grp:tier};
@@ -5752,7 +5752,7 @@ function dhRenderDir(){
     var sub=dhSecSub(k), base=dhSecTitle(k);
     var body=gk.map(function(g){ var nm=!g?'':(k==='past'?g:(k==='watch'?'':(k==='prep'?DH_TEAM.division.age+' Level '+g:base+' · '+g))); return (nm?'<div class="dh-gl">'+dhEsc(nm)+' <span>('+groups[g].length+')</span></div>':'')+groups[g].sort(dhChampOn()?dhByChamp:dhByLatest).map(dhCard).join(''); }).join('');
     var open=narrowed||DH_V.open[k];
-    return '<details class="card dh-more dh-sec" data-k="'+k+'"'+(open?' open':'')+' ontoggle="dhSecToggle(this)"><summary><span>'+dhEsc(dhSecTitle(k))+' ('+n+')'+(sub?'<small>'+dhEsc(sub)+'</small>':'')+'</span></summary><div class="dh-body">'+body+'</div></details>';
+    return '<details class="card dh-more dh-sec" data-k="'+k+'"'+(open?' open':'')+' ontoggle="dhSecToggle(this)"><summary><span>'+dhEsc(dhSecTitle(k)+(gk.length&&gk.every(function(g){return g==='D2';})?' · D2':''))+' ('+n+')'+(sub?'<small>'+dhEsc(sub)+'</small>':'')+'</span></summary><div class="dh-body">'+body+'</div></details>';
   }).join('');
   box.innerHTML=html+(window.__dhVarsity?'<p class="dh-note">Varsity TV videos may ask you to sign in.</p>':'');
   var fb=document.getElementById('dhFiltBtn'); if(fb){ var c=dhNSel(DH_V.f); fb.textContent=c?'Filters · '+c:'Filters'; fb.classList.toggle('on',!!c); }
@@ -5782,11 +5782,11 @@ function dhRenderSheet(){
 function dhOpp(t){
   var v=null, lab='';
   [DH_TEAM.season,DH_TEAM.lastSeason.season].some(function(s){ var r=dhResults(t,s).filter(function(x){return x.video&&x.video.url;})[0]; if(r){ v=r; if(s!==DH_TEAM.season) lab='Last season · '+dhSeasonName(s); return true; } return false; });
-  return '<div class="dh-op"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(v?'<span class="c">'+dhLink({label:v.comp,url:v.video.url})+'</span>'+(lab?'<span class="ls">'+lab+'</span>':''):'')+'</div>';
+  return '<div class="dh-op"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(v?'<span class="c">'+dhLink({label:v.comp,url:v.video.url})+'</span>'+(lab?'<span class="ls">'+lab+'</span>':''):'')+'</div>';
 }
 function dhDay(s){ s=String(s||''); if(typeof champsSatOver!=='function'||!champsSatOver()) return s; return s.replace(/Sat · <b>[^<]*<\/b> · Sun · /g,'Sun · ').replace(/performs Sat [^·]*? and Sun /g,'performs Sun '); }
 function dhByOrder(L){ return function(a,b){ return L.order.indexOf(a.id)-L.order.indexOf(b.id); }; }
-function dhCurRow(t,g){ var c=g.cur; return '<div class="dh-k"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(g.note?'<span class="ls">'+dhEsc(g.note)+'</span>':'')+dhDay(g.html||'')+'<span class="c">'+(c.url?dhLink({label:c.label,url:c.url}):'<span>'+dhEsc(c.label)+'</span>')+'</span>'+(c.ded?'<span class="ls">'+c.ded+' deduction</span>':'')+'</div><div class="r"><b>'+dhEsc(c.score)+'</b><span>'+dhEsc(c.place)+'</span></div></div>'; }
+function dhCurRow(t,g){ var c=g.cur; return '<div class="dh-k"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(g.note?'<span class="ls">'+dhEsc(g.note)+'</span>':'')+dhDay(g.html||'')+'<span class="c">'+(c.url?dhLink({label:c.label,url:c.url}):'<span>'+dhEsc(c.label)+'</span>')+'</span>'+(c.ded?'<span class="ls">'+c.ded+' deduction</span>':'')+'</div><div class="r"><b>'+dhEsc(c.score)+'</b><span>'+dhEsc(c.place)+'</span></div></div>'; }
 function dhLineup(c){
   var L=DH_LINEUPS[c.name], teams=dhLineupTeams(c).teams;
   if(!teams.length) return '<p class="dh-lpend">'+(L&&L.note?dhEsc(L.note):'Division lineup pending')+'</p>';
@@ -5856,8 +5856,8 @@ function dhOppNow(t,note,now){
   var comp=r?(r.video&&r.video.url?dhLink({label:r.comp,url:r.video.url}):'<span>'+dhEsc(r.comp)+'</span>'):'<span class="none">No results yet this season</span>';
   var lab=old?'<span class="ls">Last season · '+dhSeasonName(DH_TEAM.lastSeason.season)+(r.divLabel&&r.divLabel!==DH_CFG.regDiv?' · '+dhEsc(r.divLabel):'')+'</span>':'';
   if(now&&(old||!r)){ var prev=r?'<div class="dh-kp"><div class="l"><span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(dhPlace(r))+'</span></div></div>':'';
-    return '<div class="dh-k dh-kv"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+dhLink(now)+'</span>'+(now.note?'<span class="ls">'+dhEsc(now.note)+'</span>':'')+'</div><div class="r"></div>'+prev+'</div>'; }
-  return '<div class="dh-k'+(old||!r?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(r?dhPlace(r):'')+'</span></div></div>';
+    return '<div class="dh-k dh-kv"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+dhLink(now)+'</span>'+(now.note?'<span class="ls">'+dhEsc(now.note)+'</span>':'')+'</div><div class="r"></div>'+prev+'</div>'; }
+  return '<div class="dh-k'+(old||!r?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(r?dhPlace(r):'')+'</span></div></div>';
 }
 function dhCompetitors(c){
   var L=DH_LINEUPS[c.name]; if(!L) return '';
