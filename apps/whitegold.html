@@ -2695,7 +2695,9 @@ function renderComps(){
           }
         }
       }
-      if(c.housing){
+      /* Once the trip starts, hotel booking status no longer matters */
+      const arrivedTrip = now >= new Date((c.travelStart||c.start)+"T00:00:00");
+      if(c.housing && !arrivedTrip){
         if(bk.hotel){
           tags.push(`<div class="tag booked">Housing ✓</div>`);
         } else {
@@ -2785,7 +2787,7 @@ function renderComps(){
       if(c.flightSearch || c.housing){
         let travelRows = '';
         if(c.flightSearch && (!onTrip || bk.air)) travelRows += travelToggleRow('air', !!bk.air, bk.airDetail, bk.airLink, 'Booked your flight?', 'Once you say yes, add your flight numbers and times. They show on this card, in the family calendar and as quick status links.', 'Airline / flight # (optional)', bk.airBack, flightToolsHtml(c, bk), bk.airCost, bk.airPaid, slug, c, bk);
-        if(c.housing && (!onTrip || bk.hotel)) travelRows += travelToggleRow('hotel', !!bk.hotel, bk.hotelDetail, bk.hotelLink, 'Booked your hotel?', 'Once you say yes, you can log the hotel name for the family calendar.', 'Hotel name (optional)', '', hotelToolsHtml(c, bk), bk.hotelCost, bk.hotelPaid, slug, c, bk);
+        if(c.housing && !onTrip) travelRows += travelToggleRow('hotel', !!bk.hotel, bk.hotelDetail, bk.hotelLink, 'Booked your hotel?', 'Once you say yes, you can log the hotel name for the family calendar.', 'Hotel name (optional)', '', hotelToolsHtml(c, bk), bk.hotelCost, bk.hotelPaid, slug, c, bk);
         if(travelRows) sectionsHtml += `<div class="compx-section" data-slug="${slug}">
           <div class="compx-section-label"><span class="cxl-ic">${ICON_CHECK}</span>My Travel</div>
           ${travelRows}
