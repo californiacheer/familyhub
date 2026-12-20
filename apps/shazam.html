@@ -6121,8 +6121,28 @@ function hsRivals(on){ var s=hsLoad(); s.rivals=!!on; hsSave(s); hsSyncRivals();
   var MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11}, WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
   function range(sub){ var m=/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:–(\d{1,2}))?, (\d{4})/.exec(sub||''); if(!m) return null; var y=+m[4], mo=MON[m[1]]; return {y:y, start:new Date(y,mo,+m[2]), end:new Date(y,mo,+(m[3]||m[2]))}; }
   function lastTime(t){ var re=/(\d{1,2}):(\d\d)\s*(AM|PM)/g, m, r=null; while((m=re.exec(t))) r=m; if(!r) return null; var h=+r[1]%12+(r[3]==='PM'?12:0); return h*60+ +r[2]; }
+  /* Team performance lists with "Sun · time" under each Saturday time: once the last team on the list has
+     performed on day one (5 minutes after its time), show Sunday times first and Saturday below. */
+  function day2(body, R){
+    body.querySelectorAll('.tt-label').forEach(function(lb){
+      if(!/teams · performance times/i.test(lb.textContent)) return;
+      var g=lb.nextElementSibling; if(!g||!g.classList.contains('tt-grid')||g.dataset.day2) return;
+      var rows=[].filter.call(g.children,function(x){ return x.tagName==='SPAN'&&x.children.length===2&&x.querySelector('.tt-sub'); });
+      if(!rows.length||rows.some(function(r){ return !/^Sun\b/.test(r.querySelector('.tt-sub').textContent.trim()); })) return;
+      var last=Math.max.apply(null,rows.map(function(r){ return lastTime(r.children[1].textContent)||0; }));
+      if(new Date() < new Date(R.start.getFullYear(),R.start.getMonth(),R.start.getDate(),0,last+5)) return;
+      rows.forEach(function(r){ var sub=r.querySelector('.tt-sub'), sun=sub.textContent.replace(/^Sun\s*·\s*/,'').trim(), sat=r.children[1].textContent.trim();
+        r.children[1].innerHTML='Sun<br>'+sun; sub.textContent='Sat · '+sat; r.dataset.m=lastTime(sun); });
+      rows.sort(function(a,b){ return a.dataset.m-b.dataset.m; }).forEach(function(r){ g.appendChild(r); });
+      [].filter.call(g.children,function(x){ return x.classList.contains('tt-break'); }).forEach(function(x){ x.remove(); });
+      lb.textContent=lb.textContent.replace(/performance times/i,'Day 2 performance times');
+      var n=g.nextElementSibling; if(n&&n.classList.contains('tt-note')) n.innerHTML=n.innerHTML.replace('Saturday times shown, Sunday below each.','Sunday times shown, Saturday below each.');
+      g.dataset.day2='1';
+    });
+  }
   function prune(){
     var body=document.getElementById('cmBody'), R=range((document.getElementById('cmSub')||{}).textContent); if(!body||!R) return;
+    day2(body, R);
     var now=new Date(); if(now>new Date(R.end.getTime()+86400000)) return;
     body.querySelectorAll('.tt-grid:not(.cp-g)').forEach(function(g){
       var day=null, rows=[].filter.call(g.children,function(x){ return x.tagName==='SPAN'&&x.children.length===2; }), hid=0;
