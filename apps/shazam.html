@@ -21,7 +21,16 @@
 @keyframes splDot{0%,100%{opacity:.2}50%{opacity:1}}
 @keyframes splAuto{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#spl *{animation:none!important}}
-.exp-card{position:relative;}.exp-x{position:absolute;top:14px;right:14px;}</style>
+.exp-card{position:relative;}.exp-x{position:absolute;top:14px;right:14px;}
+.gr-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.gr-h b{font-size:15px}.gr-h span{font-size:12.5px;color:var(--text-muted)}
+.gr-me,.gr-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid rgba(0,0,0,.07)}
+.gr-me{border-top:0;padding-top:2px}.gr-me .gr-l b{font-size:16px}
+.gr-l{display:flex;flex-direction:column;min-width:0}.gr-l small,.gr-r small{font-size:12px;color:var(--text-muted);margin-top:2px}
+.gr-r{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.gr-row.me{background:rgba(255,196,0,.12);margin:0 -8px;padding:9px 8px;border-radius:8px}.gr-row.na .gr-r b{color:var(--text-muted);font-weight:600}
+.gr-sum{font-size:13.5px;margin:8px 0 4px}.gr-lk{margin:6px 0 0;font-size:13.5px;font-weight:600}.gr-note{font-size:12px;color:var(--text-muted);margin:10px 0 0}
+.gr-list{margin-top:6px}
+</style>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#f2591a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1562,6 +1571,9 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
     <div class="section-title" id="comingUpTitle">Coming up</div>
     <div id="upcomingEventsCard"></div>
 
+    <div class="section-title" id="gymResultsTitle">Results</div>
+    <div class="card" id="gymResultsCard"></div>
+
     <div class="section-title">Latest updates</div>
     <div class="card" id="feedCard"></div>
 
@@ -1956,6 +1968,7 @@ const programFees = [
 
 const marlonLogo = "img/e10989f5267d.jpg";
 const feed = [
+  {date:"2026-12-19", dateLabel:"Dec 19", postedDate:"2026-12-19", expires:"2026-12-20", tag:"info", title:"Champs Day 1: Shazam is 2nd of 3", body:'23.8768 event score. Day 2 is Sunday at 9:16 AM MT. <a href="#" onclick="grOpen();return false">See how all our teams did →</a>'},
   {date:"2026-12-18", dateLabel:"Dec 18", postedDate:"2026-12-03", expires:"2026-12-18", tag:"event", title:"Colorado practice round: Fri, Dec 18", body:'Shazam · meet 12:00 PM, practice 12:30 PM MT (the gym’s Dec itinerary moved this from 9:30 AM).<br>Cheer Athletics Denver, 333 Dad Clark Dr., Highlands Ranch.<br><a href="https://www.google.com/maps/search/?api=1&query=333+Dad+Clark+Dr+Highlands+Ranch+CO+80126" target="_blank" rel="noopener">Directions →</a>'},
   {date:"2026-12-03", dateLabel:"Dec 3", postedDate:"2026-12-03", expires:"2026-12-31", tag:"info", title:"New comp appearance rules", body:"<b>Cover up:</b> athletes wear their team shirt over the uniform between performances. Shirts are being handed out this week.<br><b>Hair:</b> lower the Posh Pony so it sits no more than about two finger-widths above the hair tie.<br><b>Makeup:</b> keep the current look and avoid anything excessive.<br>A detailed email is coming next week. <a href='https://www.instagram.com/reel/DgoPMRPjthn/' target='_blank' rel='noopener'>Posh Pony tutorial (new Varsity look) →</a>"},
   {date:"2026-12-14", dateLabel:"Dec 14–15", postedDate:"2026-12-10", expires:"2026-12-15", tag:"event", title:"Christmas & holiday theme practices 🎄", body:"Gym-wide theme practices Mon–Tue, Dec 14–15. Shazam’s is Mon, Dec 14, 4:00–6:00 PM."},
@@ -2378,7 +2391,7 @@ function tlRender(){
   rows.forEach(function(r){
     if(showBreaks) while(bi<br.length && br[bi][0]<r[day+'N']){ h+='<div class="tl-brk">'+esc(br[bi][1])+'</div>'; bi++; }
     var us=/California All Stars-San Marcos/.test(r.p), me=us&&r.t===TL_ME.team;
-    h+='<div class="tl-r'+(me?' me':(us?' us':''))+'"><div class="tl-tm">'+esc(r[day])+'</div><div class="tl-mid"><b>'+esc(r.t)+'</b>'+(r.d2?' <span class="tl-d2">D2</span>':'')+'<small>'+esc(r.d)+'</small><small>'+esc(r.p)+' · '+esc(r.c)+', '+r.s+'</small></div><div class="tl-x"><small>'+(day==='sat'?'Sun':'Sat')+'</small>'+(r[other]?esc(r[other]):'—')+'</div></div>';
+    h+='<div class="tl-r'+(me?' me':(us?' us':''))+'"><div class="tl-tm">'+esc(r[day])+'</div><div class="tl-mid"><b>'+esc(r.t)+'</b>'+(r.d2?' <span class="tl-d2">D2</span>':'')+'<small>'+esc(r.d)+'</small><small>'+esc(/California All Stars-San Marcos/.test(r.p)?'Our gym':r.p)+' · '+esc(r.c)+', '+r.s+'</small></div><div class="tl-x"><small>'+(day==='sat'?'Sun':'Sat')+'</small>'+(r[other]?esc(r[other]):'—')+'</div></div>';
   });
   if(showBreaks) while(bi<br.length){ h+='<div class="tl-brk">'+esc(br[bi][1])+'</div>'; bi++; }
   el.innerHTML = rows.length ? h : '<p class="tt-note">No teams match.</p>';
@@ -2631,6 +2644,51 @@ function togglePastComps(){
   renderComps();
 }
 
+var GR_ME = 'Shazam';
+/* ===== Gym results at a comp (Home "Results" + Comp Schedule card). Update GR_DATA after each day; no gym name in visible text. ===== */
+var GR_DATA = {"comp": "ASCS Champs Grand Nationals", "short": "Champs", "stage": "Day 1", "when": "Sat, Dec 19", "until": "2026-12-27", "link": "https://tv.varsity.com/events/16156301-2026-champs-grand-nationals/results", "vbase": "https://tv.varsity.com/events/16156301/videos?playing=", "teams": [{"t": "Reign", "d": "L2 Junior Medium", "r": 1, "of": 2, "es": "24.2", "ps": 96.8, "ded": 0.0, "v": "16665945"}, {"t": "Shazam", "d": "L1 Youth", "r": 2, "of": 3, "es": "23.8768", "ps": 95.51, "ded": 0.0, "v": "16669169"}, {"t": "Sugar", "d": "L2 Junior Flex Small", "r": 2, "of": 3, "es": "23.0083", "ps": 92.03, "ded": 1.5, "v": "16672003"}, {"t": "Lady Bullets", "d": "L6 Senior XSmall", "r": 1, "of": 3, "es": "23.9333", "ps": 95.73, "ded": 0.0, "v": "16674798"}, {"t": "Blush", "d": "L1 Junior", "r": 1, "of": 1, "es": "23.8044", "ps": 95.22, "ded": 0.0, "v": "16674973"}, {"t": "Glow", "d": "L6 Senior Large", "r": 1, "of": 1, "es": "22.05", "ps": 88.2, "ded": 3.4, "v": "16675765"}, {"t": "White Gold", "d": "L1 Senior", "r": 1, "of": 1, "es": "24.1667", "ps": 96.67, "ded": 0.0, "v": "16678042"}, {"t": "Spice", "d": "L2 Senior", "r": 1, "of": 3, "es": "23.7333", "ps": 94.93, "ded": 0.0, "v": "16679519"}, {"t": "Y2K", "d": "L2 Youth Flex", "r": 1, "of": 4, "es": "24.0083", "ps": 96.03, "ded": 0.1, "v": "16679901"}, {"t": "JSlay", "d": "L4 Junior Flex", "r": 3, "of": 3, "es": "23.4542", "ps": 93.82, "ded": 1.25, "v": "16680681"}, {"t": "J3", "d": "L3 Junior Small"}, {"t": "Onyx", "d": "L4 Senior Coed", "r": 2, "of": 3, "es": "23.95", "ps": 95.8, "ded": 0.0}, {"t": "C3", "d": "L3 Senior Coed", "r": 1, "of": 1, "es": "23.4917", "ps": 93.97, "ded": 1.5}, {"t": "Rapture", "d": "L5 Senior Coed", "r": 1, "of": 3, "es": "23.8667", "ps": 95.47, "ded": 1.0}]};
+function grOrd(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function grEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function grOn(){ var t=new Date(); t.setHours(0,0,0,0); return !!(GR_DATA&&GR_DATA.teams&&GR_DATA.teams.length) && t<=new Date(GR_DATA.until+'T00:00:00'); }
+function grMe(){ return GR_DATA.teams.filter(function(x){return x.t===GR_ME;})[0]||null; }
+function grPlace(x){ return x.r ? grOrd(x.r)+' of '+x.of : 'Not posted yet'; }
+function grSorted(){ return GR_DATA.teams.slice().sort(function(a,b){ var p=a.r?0:1, q=b.r?0:1; return p-q || (a.r||0)-(b.r||0) || (a.of===1)-(b.of===1) || parseFloat(b.es||0)-parseFloat(a.es||0); }); }
+function grSummary(){
+  var post=GR_DATA.teams.filter(function(x){return x.r;}), first=post.filter(function(x){return x.r===1;}), solo=first.filter(function(x){return x.of===1;}).length;
+  return first.length+' of '+post.length+' teams lead their division after '+GR_DATA.stage+(solo?' ('+solo+' are the only team in it)':'')+'.';
+}
+function grPending(){ var p=GR_DATA.teams.filter(function(x){return !x.r;}).map(function(x){return x.t;}); return p.length ? p.join(', ')+(p.length>1?' aren’t':' isn’t')+' posted yet.' : ''; }
+function grRow(x){
+  var me=x.t===GR_ME;
+  return '<div class="gr-row'+(me?' me':'')+(x.r?'':' na')+'"><div class="gr-l"><b>'+grEsc(x.t)+'</b><small>'+grEsc(x.d)+(x.ded?' · '+x.ded+' deduction':'')+'</small>'
+    +(x.v?'<small><a href="'+GR_DATA.vbase+x.v+'" target="_blank" rel="noopener">▶ '+grEsc(GR_DATA.stage)+' routine</a></small>':'')+'</div>'
+    +'<div class="gr-r"><b>'+grEsc(grPlace(x))+'</b>'+(x.es?'<small>'+grEsc(x.es)+'</small>':'')+'</div></div>';
+}
+function grNote(){ return GR_DATA.stage+' event scores from Varsity TV. Day 1 counts 25% of the final score, so Sunday decides the final placements.'; }
+function grOpen(){
+  var h='<p class="gr-sum">'+grEsc(grSummary())+'</p><div class="gr-list">'+grSorted().map(grRow).join('')+'</div>'
+    +'<p class="gr-note">'+grEsc(grNote())+(grPending()?' '+grEsc(grPending()):'')+'</p>'
+    +'<p class="gr-note"><a href="'+GR_DATA.link+'" target="_blank" rel="noopener">All results on Varsity TV →</a></p>'
+    +'<p class="gr-note">Varsity TV videos may ask you to sign in.</p>';
+  hsOpen('Our gym at '+GR_DATA.short, GR_DATA.stage+' · '+GR_DATA.when, h);
+}
+function grMeLine(){
+  var m=grMe(); if(!m) return '';
+  return '<div class="gr-me"><div class="gr-l"><b>'+grEsc(m.t)+'</b><small>'+grEsc(m.d)+(m.ps?' · '+m.ps.toFixed(2)+' before weighting':'')+(m.ded?' · '+m.ded+' deduction':'')+'</small></div><div class="gr-r"><b>'+grEsc(grPlace(m))+'</b>'+(m.es?'<small>'+grEsc(m.es)+'</small>':'')+'</div></div>';
+}
+function grHome(){
+  var el=document.getElementById('gymResultsCard'), tt=document.getElementById('gymResultsTitle'); if(!el) return;
+  var on=grOn(); el.hidden=!on; if(tt) tt.hidden=!on; if(!on) return;
+  el.innerHTML='<div class="gr-h"><b>'+grEsc(GR_DATA.short)+' · '+grEsc(GR_DATA.stage)+'</b><span>'+grEsc(GR_DATA.when)+' · final results post after Sunday</span></div>'
+    +grMeLine()+'<p class="gr-sum">Our gym: '+grEsc(grSummary())+'</p>'
+    +'<p class="gr-lk"><a href="#" onclick="grOpen();return false">See all our teams →</a></p>';
+}
+function grCompSection(c){
+  if(!grOn()||!c||c.name!==GR_DATA.comp) return '';
+  return '<div class="compx-section"><div class="compx-section-label"><span class="cxl-ic">'+ICON_CHECK+'</span>Results · '+grEsc(GR_DATA.stage)+'</div>'
+    +grMeLine()+'<p class="gr-sum">Our gym: '+grEsc(grSummary())+'</p><p class="gr-lk"><a href="#" onclick="grOpen();return false">See all our teams →</a></p></div>';
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',grHome); else setTimeout(grHome,0);
 function renderComps(){
   const booking = loadBooking();
   const now = new Date(); now.setHours(0,0,0,0);
@@ -2736,6 +2794,7 @@ function renderComps(){
         const ordered = [pick('Directions'), detailsCard, pick('Event schedule'), pick('Comp photos'), pick('Showcase tickets'), pick('Hotels nearby')].filter(Boolean);
         gcards.splice(0, gcards.length, ...ordered.concat(gcards));
       }
+      sectionsHtml += grCompSection(c);
       sectionsHtml += `<div class="compx-section">
         <div class="compx-section-label"><span class="cxl-ic">${ICON_LINK}</span>Resources</div>
         <div class="compx-grid">${gcards.join('')}</div>
@@ -5571,7 +5630,7 @@ var DH_BIDRANK = {wild:1, atlarge:2, partial:3, full:4};
 var DH_V = {view:'overview', q:'', f:{}, pf:null, open:{our:true}};
 
 function dhSeasonName(s){ return String(s||'').replace('-', '–'); }
-function dhGymLine(t){ return dhEsc(t.gym)+(t.loc?' · '+dhEsc(t.loc):''); }
+function dhGymLine(t){ return dhEsc(/California All[- ]?Stars\s*-?\s*San Marcos/i.test(t.gym||'')?'Our gym':t.gym)+(t.loc?' · '+dhEsc(t.loc):''); }
 function dhByName(a,b){ var x=(a.name+' '+a.gym).toLowerCase(), y=(b.name+' '+b.gym).toLowerCase(); return x<y?-1:x>y?1:0; }
 function dhWonLast(t,re){ return dhResults(t,DH_TEAM.lastSeason.season).some(function(r){ return re.test(r.comp)&&/^1st/.test(r.place||''); }); }
 
