@@ -2520,13 +2520,21 @@ function fmtT(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return ''; let h=+t.split('
 function fltLegs(c, bk){ return [
   {w:'There', p:'air', num:String(bk.airDetail||'').trim(), date:bk.airDate||c.travelStart||c.start, dep:bk.airDep, arr:bk.airArr},
   {w:'Back', p:'airBack', num:String(bk.airBack||'').trim(), date:bk.airBackDate||c.travelEnd||c.end, dep:bk.airBackDep, arr:bk.airBackArr}]; }
-/* A flight counts as done 2 hours after it lands (6 after takeoff if no landing time, or the end of its day if no times), so it stops taking up space. */
+/* A flight counts as done once it lands (6 after takeoff if no landing time, or the end of its day if no times), so it stops taking up space. */
 function fltDone(l){ if(!l||!/^\d{4}-\d\d-\d\d$/.test(l.date||'')) return false; const ok=t=>/^\d{1,2}:\d{2}$/.test(t||''); const p=t=>t.padStart(5,'0'); let d, h;
-  if(ok(l.arr)){ d=new Date(l.date+'T'+p(l.arr)+':00'); h=2; if(ok(l.dep) && p(l.arr)<p(l.dep)) d.setDate(d.getDate()+1); }
+  if(ok(l.arr)){ d=new Date(l.date+'T'+p(l.arr)+':00'); h=0; if(ok(l.dep) && p(l.arr)<p(l.dep)) d.setDate(d.getDate()+1); }
   else if(ok(l.dep)){ d=new Date(l.date+'T'+p(l.dep)+':00'); h=6; } else { d=new Date(l.date+'T23:59:00'); h=1; }
   d.setHours(d.getHours()+h); return Date.now()>d.getTime(); }
 function fltWhen(l){ const t=fmtT(l.dep), a=fmtT(l.arr); return [l.date?fmtDayDate(l.date):'', t&&a ? t+' → '+a : t ? 'Departs '+t : a ? 'Lands '+a : ''].filter(Boolean).join(' · '); }
 function fltLine(l){ return [l.num, fltWhen(l)].filter(Boolean).join(' · '); }
+/* A travel comp stays on the upcoming list, with its flight info, until the flight home lands
+   (or the end of the travel-home day if no flight is logged). Then it becomes a past comp and the flight info is gone. */
+function compOver(c, bk, now){
+  if(new Date((c.end||c.start)+"T00:00:00") >= now) return false;
+  if(c.travel!=='required' || !c.travelEnd || c.attending===false) return true;
+  if(bk && bk.air) return fltDone(fltLegs(c, bk)[1]);
+  return new Date(c.travelEnd+"T00:00:00") < now;
+}
 function trvItinHtml(c, bk){
   if(!c.flightSearch || !bk.air) return '';
   const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -2669,7 +2677,7 @@ function renderComps(){
   const now = new Date(); now.setHours(0,0,0,0);
   const visible = competitions.map((c,i)=>({c,i})).filter(o=>{
     const teamMatch = showAllComps || o.c.attending!==false;
-    const isPast = new Date((o.c.end||o.c.start)+"T00:00:00") < now;
+    const isPast = compOver(o.c, booking[slugify(o.c.name)]||{}, now);
     return teamMatch && (showPastComps ? isPast : !isPast);
   });
   document.getElementById('compList').innerHTML = visible.map((o,j)=>{
@@ -2685,7 +2693,7 @@ function renderComps(){
     } else {
       if(!c.hideTravelTag){
         if(c.travel==='required'){
-          tags.push(`<div class="tag ${bk.air?'booked':'required'}">${bk.air?'Flight ✓':'Flight required'}</div>`);
+          if(bk.air || now < new Date((c.travelStart||c.start)+"T00:00:00")) tags.push(`<div class="tag ${bk.air?'booked':'required'}">${bk.air?'Flight ✓':'Flight required'}</div>`);
         } else {
           const travelLabel = c.travel==='overnight'?'Overnight':'Local';
           if(!c.housing && bk.hotel){
@@ -2801,7 +2809,7 @@ function renderComps(){
     }
 
     if(c.showoff) calHtml = '';
-    const isPastCard = new Date((c.end||c.start)+"T00:00:00") < now;
+    const isPastCard = compOver(c, bk, now);
     if(isPastCard && isAttending){
       /* Past comps: just the photos and video, when there are any */
       const photoRow = c.photosLink ? `<div class="compx-row-title"><a href="${c.photosLink}" target="_blank" rel="noopener">View photos →</a></div>` : `<div class="compx-row-title" style="font-weight:600;color:var(--text-muted)">Link coming soon</div>`;
