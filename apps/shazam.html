@@ -2646,10 +2646,10 @@ function togglePastComps(){
 
 var GR_ME = 'Shazam';
 /* ===== Gym results at a comp (Home "Results" + Comp Schedule card). Update GR_DATA after each day; no gym name in visible text. ===== */
-var GR_DATA = {"comp": "ASCS Champs Grand Nationals", "short": "Champs", "stage": "Day 1", "when": "Sat, Dec 19", "until": "2026-12-27", "link": "https://tv.varsity.com/events/16156301-2026-champs-grand-nationals/results", "vbase": "https://tv.varsity.com/events/16156301/videos?playing=", "teams": [{"t": "Reign", "d": "L2 Junior Medium", "r": 1, "of": 2, "es": "24.2", "ps": 96.8, "ded": 0.0, "v": "16665945"}, {"t": "Shazam", "d": "L1 Youth", "r": 2, "of": 3, "es": "23.8768", "ps": 95.51, "ded": 0.0, "v": "16669169"}, {"t": "Sugar", "d": "L2 Junior Flex Small", "r": 2, "of": 3, "es": "23.0083", "ps": 92.03, "ded": 1.5, "v": "16672003"}, {"t": "Lady Bullets", "d": "L6 Senior XSmall", "r": 1, "of": 3, "es": "23.9333", "ps": 95.73, "ded": 0.0, "v": "16674798"}, {"t": "Blush", "d": "L1 Junior", "r": 1, "of": 1, "es": "23.8044", "ps": 95.22, "ded": 0.0, "v": "16674973"}, {"t": "Glow", "d": "L6 Senior Large", "r": 1, "of": 1, "es": "22.05", "ps": 88.2, "ded": 3.4, "v": "16675765"}, {"t": "White Gold", "d": "L1 Senior", "r": 1, "of": 1, "es": "24.1667", "ps": 96.67, "ded": 0.0, "v": "16678042"}, {"t": "Spice", "d": "L2 Senior", "r": 1, "of": 3, "es": "23.7333", "ps": 94.93, "ded": 0.0, "v": "16679519"}, {"t": "Y2K", "d": "L2 Youth Flex", "r": 1, "of": 4, "es": "24.0083", "ps": 96.03, "ded": 0.1, "v": "16679901"}, {"t": "JSlay", "d": "L4 Junior Flex", "r": 3, "of": 3, "es": "23.4542", "ps": 93.82, "ded": 1.25, "v": "16680681"}, {"t": "J3", "d": "L3 Junior Small"}, {"t": "Onyx", "d": "L4 Senior Coed", "r": 2, "of": 3, "es": "23.95", "ps": 95.8, "ded": 0.0}, {"t": "C3", "d": "L3 Senior Coed", "r": 1, "of": 1, "es": "23.4917", "ps": 93.97, "ded": 1.5}, {"t": "Rapture", "d": "L5 Senior Coed", "r": 1, "of": 3, "es": "23.8667", "ps": 95.47, "ded": 1.0}]};
+var GR_DATA = {"comp": "ASCS Champs Grand Nationals", "short": "Champs", "from": "2026-12-19", "stage": "Day 1", "when": "Sat, Dec 19", "until": "2026-12-27", "link": "https://tv.varsity.com/events/16156301-2026-champs-grand-nationals/results", "vbase": "https://tv.varsity.com/events/16156301/videos?playing=", "teams": [{"t": "Reign", "d": "L2 Junior Medium", "r": 1, "of": 2, "es": "24.2", "ps": 96.8, "ded": 0.0, "v": "16665945"}, {"t": "Shazam", "d": "L1 Youth", "r": 2, "of": 3, "es": "23.8768", "ps": 95.51, "ded": 0.0, "v": "16669169"}, {"t": "Sugar", "d": "L2 Junior Flex Small", "r": 2, "of": 3, "es": "23.0083", "ps": 92.03, "ded": 1.5, "v": "16672003"}, {"t": "Lady Bullets", "d": "L6 Senior XSmall", "r": 1, "of": 3, "es": "23.9333", "ps": 95.73, "ded": 0.0, "v": "16674798"}, {"t": "Blush", "d": "L1 Junior", "r": 1, "of": 1, "es": "23.8044", "ps": 95.22, "ded": 0.0, "v": "16674973"}, {"t": "Glow", "d": "L6 Senior Large", "r": 1, "of": 1, "es": "22.05", "ps": 88.2, "ded": 3.4, "v": "16675765"}, {"t": "White Gold", "d": "L1 Senior", "r": 1, "of": 1, "es": "24.1667", "ps": 96.67, "ded": 0.0, "v": "16678042"}, {"t": "Spice", "d": "L2 Senior", "r": 1, "of": 3, "es": "23.7333", "ps": 94.93, "ded": 0.0, "v": "16679519"}, {"t": "Y2K", "d": "L2 Youth Flex", "r": 1, "of": 4, "es": "24.0083", "ps": 96.03, "ded": 0.1, "v": "16679901"}, {"t": "JSlay", "d": "L4 Junior Flex", "r": 3, "of": 3, "es": "23.4542", "ps": 93.82, "ded": 1.25, "v": "16680681"}, {"t": "J3", "d": "L3 Junior Small"}, {"t": "Onyx", "d": "L4 Senior Coed", "r": 2, "of": 3, "es": "23.95", "ps": 95.8, "ded": 0.0}, {"t": "C3", "d": "L3 Senior Coed", "r": 1, "of": 1, "es": "23.4917", "ps": 93.97, "ded": 1.5}, {"t": "Rapture", "d": "L5 Senior Coed", "r": 1, "of": 3, "es": "23.8667", "ps": 95.47, "ded": 1.0}]};
 function grOrd(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 function grEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function grOn(){ var t=new Date(); t.setHours(0,0,0,0); return !!(GR_DATA&&GR_DATA.teams&&GR_DATA.teams.length) && t<=new Date(GR_DATA.until+'T00:00:00'); }
+function grOn(){ var t=new Date(); t.setHours(0,0,0,0); return !!(GR_DATA&&GR_DATA.teams&&GR_DATA.teams.length) && t>=new Date((GR_DATA.from||'2000-01-01')+'T00:00:00') && t<=new Date(GR_DATA.until+'T00:00:00'); }
 function grMe(){ return GR_DATA.teams.filter(function(x){return x.t===GR_ME;})[0]||null; }
 function grPlace(x){ return x.r ? grOrd(x.r)+' of '+x.of : 'Not posted yet'; }
 function grSorted(){ return GR_DATA.teams.slice().sort(function(a,b){ var p=a.r?0:1, q=b.r?0:1; return p-q || (a.r||0)-(b.r||0) || (a.of===1)-(b.of===1) || parseFloat(b.es||0)-parseFloat(a.es||0); }); }
@@ -2757,7 +2757,9 @@ function renderComps(){
       if(itin) sectionsHtml += `<div class="compx-section"><div class="compx-section-label"><span class="cxl-ic">${ICON_PLANE}</span>My Flights</div>${itin}</div>`;
 
       let hotelModule = null;
-      if(c.bookingDate || (c.bookingLinks && c.bookingLinks.length)){
+      /* Once the trip starts (travel day, or comp day if no travel), booking buttons and unanswered booking questions go away */
+      const onTrip = now >= new Date((c.travelStart||c.start)+"T00:00:00");
+      if(!onTrip && (c.bookingDate || (c.bookingLinks && c.bookingLinks.length))){
         const primary = c.bookingLinks && c.bookingLinks[0];
         const opensDate = c.bookingDate ? new Date(c.bookingDate+"T00:00:00") : null;
         const isOpen = !opensDate || now >= opensDate;
@@ -2772,8 +2774,8 @@ function renderComps(){
       const bookedHotel = (c.housing && bk.hotel) ? String(bk.hotelDetail||'').trim() : '';
       if(bookedHotel){
         gcards.push(gcard(ICON_BED,'Directions to hotel', bookedHotel.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' →', hotelDirLink(bookedHotel+', '+c.loc.split('·')[0].trim())));
-      } else if(c.travel==='local') gcards.push(gcard(ICON_BED,'Hotels nearby','View hotel list →', hotelsLink(c.address)));
-      if(c.flightSearch) gcards.push(gcard(ICON_PLANE,'Search flights','Find flights →', flightsLink(c.flightSearch)));
+      } else if(c.travel==='local' && !onTrip) gcards.push(gcard(ICON_BED,'Hotels nearby','View hotel list →', hotelsLink(c.address)));
+      if(c.flightSearch && !onTrip) gcards.push(gcard(ICON_PLANE,'Search flights','Find flights →', flightsLink(c.flightSearch)));
       gcards.push(c.photosLink
         ? gcard(ICON_CAMERA,'Comp photos','View photos →', c.photosLink)
         : gcard(ICON_CAMERA,'Comp photos','Link coming soon', null, true));
@@ -2783,7 +2785,7 @@ function renderComps(){
         : gcard(ICON_CAL,'Event schedule','Link coming soon', null, true));
       if(c.ticketLink) gcards.push(gcard(ICON_LINK,'Showcase tickets','Buy →', c.ticketLink));
       if(hotelModule) gcards.push(hotelModule);
-      if(c.bookingLinks) c.bookingLinks.slice(1).forEach(bl=>{
+      if(c.bookingLinks && !onTrip) c.bookingLinks.slice(1).forEach(bl=>{
         gcards.push(bl.url ? gcard(ICON_LINK, bl.label, 'View →', bl.url) : gcard(ICON_LINK, bl.label, 'Link coming soon', null, true));
       });
       if(c.showoff){ gcards.splice(0, gcards.length, gcard(ICON_CAMERA,'Photos','View photos →', c.photosLink)); }
@@ -2802,9 +2804,9 @@ function renderComps(){
 
       if(c.flightSearch || c.housing){
         let travelRows = '';
-        if(c.flightSearch) travelRows += travelToggleRow('air', !!bk.air, bk.airDetail, bk.airLink, 'Booked your flight?', 'Once you say yes, add your flight numbers and times. They show on this card, in the family calendar and as quick status links.', 'Airline / flight # (optional)', bk.airBack, flightToolsHtml(c, bk), bk.airCost, bk.airPaid, slug, c, bk);
-        if(c.housing) travelRows += travelToggleRow('hotel', !!bk.hotel, bk.hotelDetail, bk.hotelLink, 'Booked your hotel?', 'Once you say yes, you can log the hotel name for the family calendar.', 'Hotel name (optional)', '', hotelToolsHtml(c, bk), bk.hotelCost, bk.hotelPaid, slug, c, bk);
-        sectionsHtml += `<div class="compx-section" data-slug="${slug}">
+        if(c.flightSearch && (!onTrip || bk.air)) travelRows += travelToggleRow('air', !!bk.air, bk.airDetail, bk.airLink, 'Booked your flight?', 'Once you say yes, add your flight numbers and times. They show on this card, in the family calendar and as quick status links.', 'Airline / flight # (optional)', bk.airBack, flightToolsHtml(c, bk), bk.airCost, bk.airPaid, slug, c, bk);
+        if(c.housing && (!onTrip || bk.hotel)) travelRows += travelToggleRow('hotel', !!bk.hotel, bk.hotelDetail, bk.hotelLink, 'Booked your hotel?', 'Once you say yes, you can log the hotel name for the family calendar.', 'Hotel name (optional)', '', hotelToolsHtml(c, bk), bk.hotelCost, bk.hotelPaid, slug, c, bk);
+        if(travelRows) sectionsHtml += `<div class="compx-section" data-slug="${slug}">
           <div class="compx-section-label"><span class="cxl-ic">${ICON_CHECK}</span>My Travel</div>
           ${travelRows}
         </div>`;
