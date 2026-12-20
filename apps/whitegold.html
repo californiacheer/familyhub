@@ -2744,10 +2744,15 @@ function renderComps(){
       }
 
       const gcards = [];
-      gcards.push(gcard(ICON_PIN,'Directions','Open in Maps →', mapsLink(c.address)));
+      /* On a travel trip you're already there: no directions. A hotel that is the venue itself never gets its own directions. */
+      const thereNow = onTrip && c.travel==='required';
+      if(!thereNow) gcards.push(gcard(ICON_PIN,'Directions','Open in Maps →', mapsLink(c.address)));
       // Once a hotel name is entered under "My Travel", swap "Hotels nearby" for directions to that hotel.
       const bookedHotel = (c.housing && bk.hotel) ? String(bk.hotelDetail||'').trim() : '';
-      if(bookedHotel){
+      const venueKey = String((c.loc||'').split('·')[1]||'').replace(/&amp;/g,'&').trim().toLowerCase().split(/\s+/).slice(0,2).join(' ');
+      const hotelIsVenue = !!venueKey && bookedHotel.toLowerCase().indexOf(venueKey) > -1;
+      if(bookedHotel && (thereNow || hotelIsVenue)){ /* nothing to show */ }
+      else if(bookedHotel){
         gcards.push(gcard(ICON_BED,'Directions to hotel', bookedHotel.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' →', hotelDirLink(bookedHotel+', '+c.loc.split('·')[0].trim())));
       } else if(c.travel==='local' && !onTrip) gcards.push(gcard(ICON_BED,'Hotels nearby','View hotel list →', hotelsLink(c.address)));
       if(c.flightSearch && !onTrip) gcards.push(gcard(ICON_PLANE,'Search flights','Find flights →', flightsLink(c.flightSearch)));
