@@ -2378,6 +2378,8 @@ var CHAMPS_LIST = [{"p":"Thrive Cheer Royals","t":"Tiny Tiaras","d":"L1 Tiny - N
 var CHAMPS_BREAKS = {"sat": [[23, "Judge break"], [63, "Awards"], [63, "Lunch break"], [92, "Judge break"], [125, "Dinner break"]], "sun": [[39, "Judge break"], [39, "Awards"], [68, "Lunch break"], [101, "Dinner break"], [101, "Awards"], [138, "Awards"]]};
 var TL_ME = {"team": "Shazam", "div": "L1 Youth"};
 var TL_V = {q:'', mine:false, day:'sat'};
+/* Colorado Day 1 ends when the last San Marcos team has performed (Rapture, Sat 8:02 PM MT) — after that, Saturday times are dropped everywhere */
+function champsSatOver(){ return Date.now() >= new Date(2026,11,19,20,7).getTime(); }
 function tlDivKey(d){ var m=/^L(\d)(?:\.(\d))?/.exec(d)||[0,9,0]; return (+m[1])*100+(+(m[2]||0))*10+(/Novice/i.test(d)?3:0); }
 function tlRows(){
   var q=TL_V.q.trim().toLowerCase(), day=TL_V.day;
@@ -2391,7 +2393,7 @@ function tlRender(){
   rows.forEach(function(r){
     if(showBreaks) while(bi<br.length && br[bi][0]<r[day+'N']){ h+='<div class="tl-brk">'+esc(br[bi][1])+'</div>'; bi++; }
     var us=/California All Stars-San Marcos/.test(r.p), me=us&&r.t===TL_ME.team;
-    h+='<div class="tl-r'+(me?' me':(us?' us':''))+'"><div class="tl-tm">'+esc(r[day])+'</div><div class="tl-mid"><b>'+esc(r.t)+'</b>'+(r.d2?' <span class="tl-d2">D2</span>':'')+'<small>'+esc(r.d)+'</small><small>'+esc(/California All Stars-San Marcos/.test(r.p)?'Our gym':r.p)+' · '+esc(r.c)+', '+r.s+'</small></div><div class="tl-x"><small>'+(day==='sat'?'Sun':'Sat')+'</small>'+(r[other]?esc(r[other]):'—')+'</div></div>';
+    h+='<div class="tl-r'+(me?' me':(us?' us':''))+'"><div class="tl-tm">'+esc(r[day])+'</div><div class="tl-mid"><b>'+esc(r.t)+'</b>'+(r.d2?' <span class="tl-d2">D2</span>':'')+'<small>'+esc(r.d)+'</small><small>'+esc(/California All Stars-San Marcos/.test(r.p)?'Our gym':r.p)+' · '+esc(r.c)+', '+r.s+'</small></div>'+(champsSatOver()?'':'<div class="tl-x"><small>'+(day==='sat'?'Sun':'Sat')+'</small>'+(r[other]?esc(r[other]):'—')+'</div>')+'</div>';
   });
   if(showBreaks) while(bi<br.length){ h+='<div class="tl-brk">'+esc(br[bi][1])+'</div>'; bi++; }
   el.innerHTML = rows.length ? h : '<p class="tt-note">No teams match.</p>';
@@ -2400,14 +2402,15 @@ function tlRender(){
 function tlMine(on){ TL_V.mine=on; document.querySelectorAll('.tl-tog[data-g="m"] button').forEach(function(b){ b.classList.toggle('on', (b.dataset.m==='1')===on); }); tlRender(); }
 function tlDay(d){ TL_V.day=d; document.querySelectorAll('.tl-tog[data-g="d"] button').forEach(function(b){ b.classList.toggle('on', b.dataset.d===d); }); tlRender(); }
 function openTeamList(){
+  var satOver=champsSatOver(); if(satOver) TL_V.day='sun';
   document.getElementById('cmTitle').textContent = 'Colorado team list';
   document.getElementById('cmSub').textContent = 'CHAMPS Grand Nationals · Dec 19–20, 2026 · Varsity’s official order (Dec 16)';
   document.getElementById('cmBody').innerHTML =
     '<div class="tl-tools"><input type="search" class="tl-q" placeholder="Search team, gym or division" value="'+TL_V.q.replace(/"/g,'&quot;')+'" oninput="TL_V.q=this.value;tlRender()">'
-    +'<div class="tl-tog" data-g="d"><button type="button" data-d="sat" class="'+(TL_V.day==='sat'?'on':'')+'" onclick="tlDay(\'sat\')">Saturday</button><button type="button" data-d="sun" class="'+(TL_V.day==='sun'?'on':'')+'" onclick="tlDay(\'sun\')">Sunday</button></div>'
+    +(satOver?'':'<div class="tl-tog" data-g="d"><button type="button" data-d="sat" class="'+(TL_V.day==='sat'?'on':'')+'" onclick="tlDay(\'sat\')">Saturday</button><button type="button" data-d="sun" class="'+(TL_V.day==='sun'?'on':'')+'" onclick="tlDay(\'sun\')">Sunday</button></div>')
     +'<div class="tl-tog" data-g="m"><button type="button" data-m="0" class="'+(TL_V.mine?'':'on')+'" onclick="tlMine(false)">All teams</button><button type="button" data-m="1" class="'+(TL_V.mine?'on':'')+'" onclick="tlMine(true)">'+TL_ME.team+'’s division</button></div>'
     +'<small id="tlCount" class="tl-n"></small></div><div id="tlList"></div>'
-    +'<p class="tt-note">In performance order, Mountain Time. The time on the right is the other day’s. D2 marks D2 programs. San Marcos teams are highlighted. Prep teams aren’t listed. <a href="champs-order-colorado.pdf" target="_blank" rel="noopener">Varsity’s official order (PDF)</a>.</p>';
+    +'<p class="tt-note">In performance order, Mountain Time. '+(satOver?'':'The time on the right is the other day’s. ')+'D2 marks D2 programs. San Marcos teams are highlighted. Prep teams aren’t listed. <a href="champs-order-colorado.pdf" target="_blank" rel="noopener">Varsity’s official order (PDF)</a>.</p>';
   tlRender();
   document.getElementById('cmBack').classList.add('open');
   document.documentElement.style.overflow = 'hidden';
@@ -5831,10 +5834,11 @@ function dhOpp(t){
   if(t.now&&!(v&&!lab)){ v={comp:t.now.label,video:{url:t.now.url}}; lab=t.now.note||''; }
   return '<div class="dh-op"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(v?'<span class="c">'+dhLink({label:v.comp,url:v.video.url})+'</span>'+(lab?'<span class="ls">'+lab+'</span>':''):'')+'</div>';
 }
+function dhDay(s){ s=String(s||''); if(typeof champsSatOver!=='function'||!champsSatOver()) return s; return s.replace(/Sat · <b>[^<]*<\/b> · Sun · /g,'Sun · ').replace(/performs Sat [^·]*? and Sun /g,'performs Sun '); }
 function dhLineup(c){
   var L=DH_LINEUPS[c.name], teams=dhLineupTeams(c).teams;
   if(!teams.length) return '<p class="dh-lpend">'+(L&&L.note?dhEsc(L.note):'Division lineup pending')+'</p>';
-  return (L.division?'<p class="dh-mut">'+dhEsc(L.division)+'</p>':'')+teams.map(function(t){ var g=(L.tags||{})[t.id]||{}; var h=dhOppNow(t,g.note,g.now); return g.html?h.replace('</div><div class="r">',g.html+'</div><div class="r">'):h; }).join('');
+  return (L.division?'<p class="dh-mut">'+dhEsc(dhDay(L.division))+'</p>':'')+teams.map(function(t){ var g=(L.tags||{})[t.id]||{}; var h=dhOppNow(t,g.note,g.now); return g.html?h.replace('</div><div class="r">',dhDay(g.html)+'</div><div class="r">'):h; }).join('');
 }
 function dhBidsOffered(c){ var b=DH_BIDP[c.name]||[]; return b.length?'<div class="dh-bp">'+b.map(function(x){return dhBidPill(x[0],x[1]);}).join('')+'</div>':'<p class="dh-mut">Bid details unconfirmed</p>'; }
 function dhComps(){
@@ -5906,7 +5910,7 @@ function dhCompetitors(c){
   var L=DH_LINEUPS[c.name]; if(!L) return '';
   var x=dhLineupTeams(c); if(!x.teams.length&&!x.pending.length) return '';
   var all=x.teams.concat(x.pending).sort(dhByNow), note='Size not posted yet \u00B7 registered '+DH_TEAM.division.tier+' '+DH_CFG.regShort;
-  return '<details class="dh-lw dh-oc"><summary>Our competitors ('+all.length+')</summary><p class="dh-lw-h">'+dhEsc(L.division)+'</p><div class="dh-lw-b">'+all.map(function(t){ var g=(L.tags||{})[t.id]||{}, h=dhOppNow(t, x.pending.indexOf(t)>-1?note:'', g.now); return g.html?h.replace('</div><div class="r">',g.html+'</div><div class="r">'):h; }).join('')+'</div></details>';
+  return '<details class="dh-lw dh-oc"><summary>Our competitors ('+all.length+')</summary><p class="dh-lw-h">'+dhEsc(dhDay(L.division))+'</p><div class="dh-lw-b">'+all.map(function(t){ var g=(L.tags||{})[t.id]||{}, h=dhOppNow(t, x.pending.indexOf(t)>-1?note:'', g.now); return g.html?h.replace('</div><div class="r">',dhDay(g.html)+'</div><div class="r">'):h; }).join('')+'</div></details>';
 }
 /* ===== Competition pages: Division Competition and Bid Competition ===== */
 /* Event rosters (full published team lists). entries: [gym, team, registered division, D1/D2, athletes, city, state, team id or null] */
@@ -6132,11 +6136,12 @@ function hsRivals(on){ var s=hsLoad(); s.rivals=!!on; hsSave(s); hsSyncRivals();
       var last=Math.max.apply(null,rows.map(function(r){ return lastTime(r.children[1].textContent)||0; }));
       if(new Date() < new Date(R.start.getFullYear(),R.start.getMonth(),R.start.getDate(),0,last+5)) return;
       rows.forEach(function(r){ var sub=r.querySelector('.tt-sub'), sun=sub.textContent.replace(/^Sun\s*·\s*/,'').trim(), sat=r.children[1].textContent.trim();
-        r.children[1].innerHTML='Sun<br>'+sun; sub.textContent='Sat · '+sat; r.dataset.m=lastTime(sun); });
+        r.children[1].innerHTML='Sun<br>'+sun; sub.remove(); r.dataset.m=lastTime(sun); });
       rows.sort(function(a,b){ return a.dataset.m-b.dataset.m; }).forEach(function(r){ g.appendChild(r); });
       [].filter.call(g.children,function(x){ return x.classList.contains('tt-break'); }).forEach(function(x){ x.remove(); });
       lb.textContent=lb.textContent.replace(/performance times/i,'Day 2 performance times');
-      var n=g.nextElementSibling; if(n&&n.classList.contains('tt-note')) n.innerHTML=n.innerHTML.replace('Saturday times shown, Sunday below each.','Sunday times shown, Saturday below each.');
+      var n=g.nextElementSibling; if(n&&n.classList.contains('tt-note')) n.innerHTML=n.innerHTML.replace('Saturday times shown, Sunday below each. ','').replace('Saturday times shown, Sunday below each.','');
+      body.querySelectorAll('.cp-l').forEach(function(x){ x.innerHTML=x.innerHTML.replace(/^Sat · <b>[^<]*<\/b> · Sun · /,'Sun · ').replace(/\bSat \d{1,2}:\d\d [AP]M · Sun /g,'Sun '); });
       g.dataset.day2='1';
     });
   }
