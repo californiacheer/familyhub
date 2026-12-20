@@ -5308,7 +5308,7 @@ function calDeleteAll(id){
 .dh-bp{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .dh-b{--pc:#16a34a;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--pc) 16%,transparent);color:color-mix(in srgb,var(--pc) 70%,var(--text));}
 .dh-b i{font-style:normal;font-weight:600;opacity:.85;}
-.dh-b.full{--pc:#16a34a;} .dh-b.partial{--pc:#2563eb;} .dh-b.wild{--pc:#d99a00;} .dh-b.atlarge{--pc:#7c3aed;}
+.dh-b.skip{--pc:#64748b;margin-top:4px;} .dh-b.full{--pc:#16a34a;} .dh-b.partial{--pc:#2563eb;} .dh-b.wild{--pc:#d99a00;} .dh-b.atlarge{--pc:#7c3aed;}
 .dh-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:9px;}
 .dh-links a,.dh-ig{font-size:13px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}
 .dh-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px;}
@@ -5631,6 +5631,19 @@ function dhTopBid(t){
   ((c&&c.bids)||[]).forEach(function(b){ if(b.to===DH_CFG.champ&&DH_BIDRANK[b.type]&&(!best||DH_BIDRANK[b.type]>DH_BIDRANK[best])) best=b.type; });
   return best;
 }
+/* Gyms that usually skip Youth Summit (Regional Summit or no Youth Summit teams in 2025 and 2026), checked Dec 20, 2026.
+   Teams from these gyms, or with a t.ys note, get a "May skip Youth Summit" pill and go to the bottom of bid races. */
+var DH_YS_SKIP_GYMS=[/^Steele Athletics/i,/^Macs Allstar/i,/^CheerForce (Inc\s*[–-]\s*)?San Diego/i,/^CheerForce\s*-?\s*Simi Valley/i,/^Louisiana Spirit/i,/^American Cheer$/i,/^Premier Athletics\s*-\s*(Knoxville West|Michigan)/i,/^Indiana Elite/i,/^Louisiana Rebel/i,/^Charlotte Allstar/i,/^Cheer Athletics\s*-\s*Chicago/i,/^Sonic Elite/i,/^Greensboro All Star/i];
+function dhSkipGym(g){ return !!g&&DH_YS_SKIP_GYMS.some(function(re){return re.test(g);}); }
+function dhSkip(t){ return !!(t&&!t.us&&DH_TEAM.division.age==="Youth"&&(t.ys||dhSkipGym(t.gym))); }
+function dhSkipX(x){ if(!x||x.team==='Y2K') return false; if(dhSkipGym(x.gym)) return true; var n=(x.team||'').toLowerCase(), g=(x.gym||'').toLowerCase().split(/\s+/)[0];
+  return (typeof DH_TEAMS!=='undefined'?DH_TEAMS:[]).some(function(t){ return t.ys&&t.name.toLowerCase()===n&&(t.gym||'').toLowerCase().split(/\s+/)[0]===g; }); }
+var DH_SKIP_PILL='<span class="dh-b skip">May skip Youth Summit</span>';
+function dhSkipHtml(t){ return dhSkip(t)?'<span class="bp">'+DH_SKIP_PILL+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':''):''; }
+/* Bid race order: skippers last (no rank), everyone else re-ranked by score; ties share a rank */
+function dhRaceOrder(list){ var a=list.filter(function(x){return !dhSkipX(x);}), b=list.filter(dhSkipX);
+  a=a.map(function(x){ var n=Number(x.score); return Object.assign({},x,{rank:1+a.filter(function(y){return Number(y.score)>n;}).length}); });
+  return a.concat(b.map(function(x){ return Object.assign({},x,{rank:'—',skip:true}); })); }
 function dhBidPill(type,extra){ return '<span class="dh-b '+type+'">'+DH_BT[type]+(extra?' · '+dhEsc(extra):'')+'</span>'; }
 
 /* Standings: season high from Youth Level 2 Flex results this season (100-point scale). Same calculation everywhere. */
@@ -5651,7 +5664,7 @@ function dhNcaRegs(t){ var s=dhSeason(t,DH_TEAM.season); return ((s&&s.registere
 function dhSizeOf(t){ var d=dhCurDiv(t); if(d&&d.size) return d.size; var e=dhNcaRegs(t).map(function(r){return r.sizeEstimate;}).filter(Boolean)[0]; return e?String(e).replace(/\?$/,'')+' (est.)':'Unconfirmed'; }
 function dhStandTable(rows){
   return '<table class="dh-tb"><thead><tr><th class="rk">Rank</th><th>Team</th><th>Size</th><th class="n">Score</th></tr></thead><tbody>'+rows.map(function(x){
-    return '<tr'+(x.t.us?' class="us"':'')+'><td class="rk">'+x.rank+'</td><td class="tm"><b>'+dhEsc(x.t.name)+'</b><small>'+dhGymLine(x.t)+'</small></td><td class="sz">'+dhEsc(dhSizeOf(x.t))+'</td><td class="n">'+dhSc(x.v)+'</td></tr>';
+    return '<tr'+(x.t.us?' class="us"':'')+'><td class="rk">'+x.rank+'</td><td class="tm"><b>'+dhEsc(x.t.name)+'</b><small>'+dhGymLine(x.t)+'</small>'+(dhSkip(x.t)?DH_SKIP_PILL:'')+'</td><td class="sz">'+dhEsc(dhSizeOf(x.t))+'</td><td class="n">'+dhSc(x.v)+'</td></tr>';
   }).join('')+'</tbody></table>';
 }
 
@@ -5667,7 +5680,7 @@ function dhCard(t){
   var W=dhChampShown(t), L=W||dhLatest(t), r=L&&L.r, sc=r?dhNum(r.score):null, bid=dhTopBid(t);
   var comp=r?(r.video&&r.video.url?dhLink({label:r.comp,url:r.video.url}):'<span>'+dhEsc(r.comp)+'</span>'):'<span class="none">No result recorded</span>';
   var place=r?(dhPlace(r)||''):'';
-  return '<div class="dh-k'+(t.us?' us':'')+(r&&!L.now&&!W?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')
+  return '<div class="dh-k'+(t.us?' us':'')+(r&&!L.now&&!W?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+dhSkipHtml(t)
     +(bid?'<span class="bp">'+dhBidPill(bid)+'</span>':'')
     +'<span class="c">'+comp+'</span>'+(r&&!L.now?'<span class="ls">'+(W?W.win+' · ':'')+'Last season · '+dhSeasonName(L.season)+'</span>':'')+'</div>'
     +'<div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(place)+'</span></div></div>';
@@ -5782,11 +5795,11 @@ function dhRenderSheet(){
 function dhOpp(t){
   var v=null, lab='';
   [DH_TEAM.season,DH_TEAM.lastSeason.season].some(function(s){ var r=dhResults(t,s).filter(function(x){return x.video&&x.video.url;})[0]; if(r){ v=r; if(s!==DH_TEAM.season) lab='Last season · '+dhSeasonName(s); return true; } return false; });
-  return '<div class="dh-op"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(v?'<span class="c">'+dhLink({label:v.comp,url:v.video.url})+'</span>'+(lab?'<span class="ls">'+lab+'</span>':''):'')+'</div>';
+  return '<div class="dh-op"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+dhSkipHtml(t)+(v?'<span class="c">'+dhLink({label:v.comp,url:v.video.url})+'</span>'+(lab?'<span class="ls">'+lab+'</span>':''):'')+'</div>';
 }
 function dhDay(s){ s=String(s||''); if(typeof champsSatOver!=='function'||!champsSatOver()) return s; return s.replace(/Sat · <b>[^<]*<\/b> · Sun · /g,'Sun · ').replace(/performs Sat [^·]*? and Sun /g,'performs Sun '); }
 function dhByOrder(L){ return function(a,b){ return L.order.indexOf(a.id)-L.order.indexOf(b.id); }; }
-function dhCurRow(t,g){ var c=g.cur; return '<div class="dh-k"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(g.note?'<span class="ls">'+dhEsc(g.note)+'</span>':'')+dhDay(g.html||'')+'<span class="c">'+(c.url?dhLink({label:c.label,url:c.url}):'<span>'+dhEsc(c.label)+'</span>')+'</span>'+(c.ded?'<span class="ls">'+c.ded+' deduction</span>':'')+'</div><div class="r"><b>'+dhEsc(c.score)+'</b><span>'+dhEsc(c.place)+'</span></div></div>'; }
+function dhCurRow(t,g){ var c=g.cur; return '<div class="dh-k"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+dhSkipHtml(t)+(g.note?'<span class="ls">'+dhEsc(g.note)+'</span>':'')+dhDay(g.html||'')+'<span class="c">'+(c.url?dhLink({label:c.label,url:c.url}):'<span>'+dhEsc(c.label)+'</span>')+'</span>'+(c.ded?'<span class="ls">'+c.ded+' deduction</span>':'')+'</div><div class="r"><b>'+dhEsc(c.score)+'</b><span>'+dhEsc(c.place)+'</span></div></div>'; }
 function dhLineup(c){
   var L=DH_LINEUPS[c.name], teams=dhLineupTeams(c).teams;
   if(!teams.length) return '<p class="dh-lpend">'+(L&&L.note?dhEsc(L.note):'Division lineup pending')+'</p>';
@@ -5856,8 +5869,8 @@ function dhOppNow(t,note,now){
   var comp=r?(r.video&&r.video.url?dhLink({label:r.comp,url:r.video.url}):'<span>'+dhEsc(r.comp)+'</span>'):'<span class="none">No results yet this season</span>';
   var lab=old?'<span class="ls">Last season · '+dhSeasonName(DH_TEAM.lastSeason.season)+(r.divLabel&&r.divLabel!==DH_CFG.regDiv?' · '+dhEsc(r.divLabel):'')+'</span>':'';
   if(now&&(old||!r)){ var prev=r?'<div class="dh-kp"><div class="l"><span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(dhPlace(r))+'</span></div></div>':'';
-    return '<div class="dh-k dh-kv"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+dhLink(now)+'</span>'+(now.note?'<span class="ls">'+dhEsc(now.note)+'</span>':'')+'</div><div class="r"></div>'+prev+'</div>'; }
-  return '<div class="dh-k'+(old||!r?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+(t.ys?'<span class="ls dh-ys">'+dhEsc(t.ys)+'</span>':'')+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(r?dhPlace(r):'')+'</span></div></div>';
+    return '<div class="dh-k dh-kv"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+dhSkipHtml(t)+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+dhLink(now)+'</span>'+(now.note?'<span class="ls">'+dhEsc(now.note)+'</span>':'')+'</div><div class="r"></div>'+prev+'</div>'; }
+  return '<div class="dh-k'+(old||!r?' old':'')+'"><div class="l"><b>'+dhEsc(t.name)+'</b><span class="g">'+dhGymLine(t)+'</span>'+dhSkipHtml(t)+(note?'<span class="ls">'+dhEsc(note)+'</span>':'')+'<span class="c">'+comp+'</span>'+lab+'</div><div class="r"><b>'+(sc!==null?dhSc(sc):'')+'</b><span>'+dhEsc(r?dhPlace(r):'')+'</span></div></div>';
 }
 function dhCompetitors(c){
   var L=DH_LINEUPS[c.name]; if(!L) return '';
