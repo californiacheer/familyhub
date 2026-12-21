@@ -2124,7 +2124,7 @@ function todayISO(){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function renderHero(){
-  const upcoming = competitions.filter(c=>daysUntil(c.end)>=0).sort((a,b)=>new Date(a.start)-new Date(b.start));
+  const upcoming = competitions.filter(c=>c.attending!==false&&daysUntil(c.end)>=0).sort((a,b)=>new Date(a.start)-new Date(b.start));
   const nextComp = upcoming[0];
 
   const now = new Date(); now.setHours(0,0,0,0);
