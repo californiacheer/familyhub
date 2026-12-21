@@ -2828,7 +2828,7 @@ function grHome(){
 function grCompSection(c){
   if(!grOn()||!c||c.name!==GR_DATA.comp) return '';
   return '<div class="compx-section"><div class="compx-section-label"><span class="cxl-ic">'+ICON_CHECK+'</span>Results · '+grEsc(GR_DATA.stage)+'</div>'
-    +grMeLine()+'<p class="gr-sum">Our gym: '+grEsc(grSummary())+'</p><p class="gr-lk"><a href="#" onclick="grOpen();return false">See all our teams →</a></p></div>';
+    +grMeLine()+(Array.isArray(c.highlights)&&c.highlights.length?c.highlights.map(function(h){return '<div class="compx-row" style="margin-top:8px"><div class="compx-row-main"><div class="compx-row-title">'+h.t+'</div><div style="font-size:12.5px;color:var(--text-muted)">'+h.d+'</div></div></div>';}).join(''):'')+'<p class="gr-sum">Our gym: '+grEsc(grSummary())+'</p><p class="gr-lk"><a href="#" onclick="grOpen();return false">See all our teams →</a></p></div>';
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',grHome); else setTimeout(grHome,0);
 var trvOpen = {};  /* My Travel dropdowns stay open across re-renders */
