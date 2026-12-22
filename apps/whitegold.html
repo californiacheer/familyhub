@@ -1514,6 +1514,21 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
 .bud-next{margin-top:14px; padding-top:12px; border-top:1px solid var(--border);}
 .bud-next .bud-kicker{margin-bottom:4px;}
 .bud-kicker .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:0;}
+.md-card{padding:12px 4px 10px;}
+.md-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:0 2px;}
+.md-i{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;}
+.md-i svg{display:block;}
+.md-m{position:relative;}
+.md-bid{position:absolute;top:-3px;right:-9px;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--surface,#fff);display:flex;align-items:center;justify-content:center;}
+.md-bid svg{width:12px;height:12px;}
+.md-keys{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.md-key{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:var(--text-muted);}
+.md-key .md-bid{position:static;}
+.md-n{font-size:9.5px;letter-spacing:-.2px;font-weight:700;line-height:1.2;margin-top:3px;color:var(--text);white-space:nowrap;}
+.md-s{font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;}
+.md-d{font-size:9.5px;color:var(--text-muted);line-height:1.2;white-space:nowrap;}
+.md-i.up .md-n{color:var(--text-muted);font-weight:600;}
+@media (max-width:374px){.md-n{font-size:9px;letter-spacing:-.3px;}.md-d,.md-s{font-size:9px;}}
 </style>
 </head>
 <body>
@@ -1559,12 +1574,14 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
     <div class="card">
       <div class="linkrow">
         <a class="linkbtn" href="https://portal.iclasspro.com/calisanmarcos" target="_blank"><span class="ico">📅</span> iClass Portal</a>
-        <a class="linkbtn" href="https://app.iclasspro.com/portal/calisanmarcos/classes" target="_blank"><span class="ico">❄️</span> Winter Classes Sign-Up</a>
         <a class="linkbtn" href="https://caliproshop.com" target="_blank"><span class="ico">🛍️</span> Pro Shop</a>
         <a class="linkbtn" href="https://californiaallstarsproshop.com" target="_blank"><span class="ico" id="icoRebel">👕</span> Rebel Uniform Shop</a>
         <a class="linkbtn" href="https://calisanmarcos.fullslate.com" target="_blank"><span class="ico">🤸</span> Book Private Lesson</a>
       </div>
     </div>
+
+    <div class="section-title">Season medals</div>
+    <div class="card md-card" id="medalHome"></div>
 
     <div class="section-title">Student standouts</div>
     <div class="card" id="standoutsCard"></div>
@@ -1581,6 +1598,7 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
     </div>
     <div id="allCompsNote" class="note" style="display:none; margin:-2px 0 14px;">Showing every team's comp this season. Events grayed out are ones <b>White Gold isn't attending</b> — expand a card to see which teams are.</div>
     <div id="pastCompsNote" class="note" style="display:none; margin:-2px 0 14px;">Showing comps that already happened.</div>
+    <div class="card md-card" id="medalPast" style="display:none;margin-bottom:14px"></div>
     <div id="compList"></div>
   </section>
 
@@ -2632,8 +2650,45 @@ function togglePastComps(){
   document.getElementById('pastCompsToggle').textContent = showPastComps ? 'Upcoming comps' : 'Past comps';
   document.getElementById('pastCompsNote').style.display = showPastComps ? 'block' : 'none';
   renderComps();
+  renderMedals();
 }
 
+/* ===== Season medals: one slot per medal-awarding comp (not showcases) ===== */
+/* White Gold's placements for the medal graphic (add one line after each comp). bid: partial, full, wild or atlarge */
+var MD_RESULTS={'TSN':{place:'1st'},'ASCS Champs Grand Nationals':{place:'1st',score:'96.67',bid:'atlarge'}};
+var MD_CHAMP='The Summit';
+var MD_BIDT={partial:'Partial Paid',full:'Full Paid',atlarge:'At-Large',wild:'Wild Card'};
+var MD_BIDC={partial:'#2563eb',full:'#16a34a',atlarge:'#7c3aed',wild:'#d99a00'};
+function mdBidIcon(t){ var c=MD_BIDC[t];
+  if(t==='partial') return '<rect x="2.6" y="1.4" width="6.8" height="1.5" rx=".4" fill="#fff" opacity=".7"/><rect x="1.8" y="3.4" width="8.4" height="1.6" rx=".4" fill="#fff" opacity=".85"/><rect x="0.8" y="5.5" width="10.4" height="5.2" rx=".7" fill="#fff"/><text x="6" y="9.7" text-anchor="middle" font-size="5.2" font-weight="800" fill="'+c+'">$</text>';
+  if(t==='full') return '<path d="M4.2 1.3h3.6L6.9 3.2H5.1z" fill="#fff"/><path d="M5 3.5h2c2.6 1.4 3.7 3.4 3.7 4.9 0 1.7-1.5 2.4-4.7 2.4s-4.7-.7-4.7-2.4C1.3 6.9 2.4 4.9 5 3.5z" fill="#fff"/><text x="6" y="9.5" text-anchor="middle" font-size="5" font-weight="800" fill="'+c+'">$</text>';
+  if(t==='wild') return '<g transform="rotate(-30 6 6)"><path d="M0.5 3h11v2a1 1 0 0 0 0 2v2h-11V7a1 1 0 0 0 0-2z" fill="#fff"/><path d="M4 3.6v4.8" stroke="'+c+'" stroke-width="0.9" stroke-dasharray="1 0.8"/></g>';
+  return '<rect x="1" y="2.8" width="10" height="6.6" rx="1" fill="#fff"/><path d="M1.6 3.4 6 6.6l4.4-3.2" fill="none" stroke="'+c+'" stroke-width="1"/>'; }
+function mdBid(t){ return '<span class="md-bid" style="background:'+MD_BIDC[t]+'" aria-hidden="true"><svg viewBox="0 0 12 12">'+mdBidIcon(t)+'</svg></span>'; }
+var MD_SHORT={'ASCS Champs Grand Nationals':'Champs','TSN Super Six':'Super 6','Spirit Sports':'Spirit','NCA All-Star Nationals':'NCA','Global Spirit':'Global','Youth Summit':'Summit','Aloha PHX':'Aloha','UCA Allstar Nationals':'UCA','One Up Grand Nationals':'One Up'};
+function mdComps(){ return competitions.filter(function(c){ return c.attending!==false && !c.showoff && c.name!=='Showcase'; }).sort(function(a,b){ return a.start<b.start?-1:1; }); }
+function mdSvg(place){
+  var n=parseInt(String(place||''),10)||0, C={1:['#F5C84B','#B8860B','#E0A526'],2:['#DCE1E8','#8A94A3','#B9C1CC'],3:['#E0A878','#8C5A2B','#C98A55']}[n]||['#CFE0FF','#2F6FED','#9DBBF5'];
+  return '<svg viewBox="0 0 40 48" width="30" height="36" aria-hidden="true"><path d="M11 2h8l4 14h-8z" fill="#2F6FED"/><path d="M29 2h-8l-4 14h8z" fill="#E5484D"/><circle cx="20" cy="30" r="14" fill="'+C[0]+'" stroke="'+C[1]+'" stroke-width="2"/><circle cx="20" cy="30" r="9.5" fill="none" stroke="'+C[2]+'" stroke-width="1.5"/><text x="20" y="34.5" text-anchor="middle" font-size="12" font-weight="800" fill="'+C[1]+'" font-family="system-ui,sans-serif">'+n+'</text></svg>';
+}
+function mdEmpty(){ return '<svg viewBox="0 0 40 48" width="30" height="36" aria-hidden="true"><path d="M11 2h8l4 14h-8z" fill="none" stroke="#C5CBD3" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M29 2h-8l-4 14h8z" fill="none" stroke="#C5CBD3" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="20" cy="30" r="14" fill="none" stroke="#C5CBD3" stroke-width="2" stroke-dasharray="4 3"/></svg>'; }
+function mdHtml(){
+  var R=MD_RESULTS, L=mdComps(), bids=[];
+  var items=L.map(function(c){
+    var r=R[c.name], nm=MD_SHORT[c.name]||c.name;
+    if(r&&r.place){ if(r.bid&&bids.indexOf(r.bid)<0) bids.push(r.bid);
+      return '<div class="md-i" title="'+c.name+' · '+r.place+' place'+(r.bid?' · '+MD_BIDT[r.bid]+' bid':'')+'"><div class="md-m">'+mdSvg(r.place)+(r.bid?mdBid(r.bid):'')+'</div><div class="md-n">'+nm+'</div>'+(r.score?'<div class="md-s">'+r.score+'</div>':'<div class="md-d">'+r.place+'</div>')+'</div>'; }
+    var d=new Date(c.start+'T00:00:00');
+    return '<div class="md-i up" title="'+c.name+'">'+mdEmpty()+'<div class="md-n">'+nm+'</div><div class="md-d">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</div></div>';
+  }).join('');
+  return '<div class="md-grid" style="grid-template-columns:repeat('+L.length+',1fr)">'+items+'</div>'+(bids.length?'<div class="md-keys">'+bids.map(function(b){ return '<div class="md-key">'+mdBid(b)+'<span>'+MD_BIDT[b]+' bid to '+MD_CHAMP+'</span></div>'; }).join('')+'</div>':'');
+}
+function renderMedals(){
+  var h=document.getElementById('medalHome'), p=document.getElementById('medalPast'), x=mdHtml();
+  if(h) h.innerHTML=x;
+  if(p){ p.innerHTML=x; p.style.display=(typeof showPastComps!=='undefined'&&showPastComps)?'block':'none'; }
+}
+window.addEventListener('load',renderMedals);
 var GR_ME = 'White Gold';
 /* ===== Gym results at a comp (Home "Results" + Comp Schedule card). Update GR_DATA after each day; no gym name in visible text. ===== */
 var GR_DATA = {"comp": "ASCS Champs Grand Nationals", "short": "Champs", "from": "2026-12-19", "stage": "Final", "when": "Sun, Dec 20", "until": "2026-12-27", "link": "https://tv.varsity.com/events/16156301-2026-champs-grand-nationals/results", "vbase": "https://tv.varsity.com/events/16156301/videos?playing=", "teams": [{"t": "Reign", "d": "L2 Junior Medium", "r": 1, "of": 2, "es": "97.6", "ps": 97.87, "ded": 0.0, "v": "16684640"}, {"t": "Shazam", "d": "L1 Youth", "r": 1, "of": 3, "es": "95.8333", "ps": 95.94, "ded": 0.0, "v": "16685123"}, {"t": "Sugar", "d": "L2 Junior Flex Small", "r": 2, "of": 3, "es": "95.1083", "ps": 96.13, "ded": 0.0, "v": "16685899"}, {"t": "Lady Bullets", "d": "L6 Senior XSmall", "r": 1, "of": 3, "es": "96.9833", "ps": 97.4, "ded": 0.0, "v": "16686682"}, {"t": "Blush", "d": "L1 Junior", "r": 1, "of": 1, "es": "95.4891", "ps": 95.58, "ded": 0.0, "v": "16686725"}, {"t": "Glow", "d": "L6 Senior Large", "r": 1, "of": 1, "es": "92.0375", "ps": 93.32, "ded": 0.15, "v": "16686998"}, {"t": "White Gold", "d": "L1 Senior", "r": 1, "of": 1, "es": "96.6667", "ps": 96.67, "ded": 0.0, "v": "16687626"}, {"t": "Spice", "d": "L2 Senior", "r": 1, "of": 3, "es": "94.9708", "ps": 94.98, "ded": 0.75, "v": "16688261"}, {"t": "Y2K", "d": "L2 Youth Flex", "r": 1, "of": 4, "es": "96.1583", "ps": 96.2, "ded": 0.0, "v": "16688369"}, {"t": "JSlay", "d": "L4 Junior Flex", "r": 3, "of": 3, "es": "94.5167", "ps": 94.75, "ded": 1.25, "v": "16688600"}, {"t": "J3", "d": "L3 Junior Small", "r": 1, "of": 3, "es": "96.1708", "ps": 96.18, "ded": 0.15, "v": "16688889"}, {"t": "Onyx", "d": "L4 Senior Coed", "r": 2, "of": 3, "es": "96.2", "ps": 96.33, "ded": 0.0, "v": "16688901"}, {"t": "C3", "d": "L3 Senior Coed", "r": 1, "of": 1, "es": "95.7917", "ps": 96.4, "ded": 0.0, "v": "16689691"}, {"t": "Rapture", "d": "L5 Senior Coed", "r": 1, "of": 3, "es": "96.6667", "ps": 97.07, "ded": 0.0, "v": "16689745"}]};
