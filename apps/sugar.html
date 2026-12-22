@@ -1580,11 +1580,12 @@ html.page-navy .app-disclaimer button.disc-link{color:rgba(255,255,255,.92);}
 .md-i{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;}
 .md-i svg{display:block;}
 .md-m{position:relative;}
-.md-bid{position:absolute;top:-3px;right:-9px;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--surface,#fff);display:flex;align-items:center;justify-content:center;}
-.md-bid svg{width:12px;height:12px;}
-.md-keys{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:4px;}
-.md-key{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:var(--text-muted);}
-.md-key .md-bid{position:static;}
+.md-bid{display:inline-flex;width:13px;height:13px;border-radius:50%;align-items:center;justify-content:center;margin-top:2px;}
+.md-bid svg{width:9px;height:9px;}
+.md-keys{margin-top:6px;text-align:center;font-size:9.5px;color:var(--text-muted);opacity:.85;}
+.md-key{display:inline-flex;align-items:center;gap:3px;margin:0 4px;}
+.md-key .md-bid{width:10px;height:10px;margin:0;}
+.md-key .md-bid svg{width:7px;height:7px;}
 .md-n{font-size:9.5px;letter-spacing:-.2px;font-weight:700;line-height:1.2;margin-top:3px;color:var(--text);white-space:nowrap;}
 .md-s{font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;}
 .md-d{font-size:9.5px;color:var(--text-muted);line-height:1.2;white-space:nowrap;}
@@ -1947,7 +1948,7 @@ const competitions = [
     housing:"optional", rosterLink:"https://apps.ideal-logic.com/embed_preview?id=il_93a91551fea394b9&url=https%3A%2F%2Fapps.ideal-logic.com", rosterLabel:"Event schedule",
     heroLinks:[{label:"Event schedule ›", url:"https://apps.ideal-logic.com/embed_preview?id=il_93a91551fea394b9&url=https%3A%2F%2Fapps.ideal-logic.com"}, {label:"Day plan ›", js:"openTsnDetails()"}], details:true, detailsFn:"openTsnDetails()", detailsLabel:"Day plan",
     dateChanged:true, note:"Date changed — moved from Sun 11/22 to Sat 11/21. <a href=\"https://www.thespiritnetwork.net/sd-tsc\" target=\"_blank\" rel=\"noopener\">Event page →</a>"},
-  {name:"ASCS Champs Grand Nationals", pastNow:true, scoresLink:"https://vtv-integration-function-prod.azurewebsites.net/api/FileDownload?fileId=aHR0cHM6Ly92YXJzaXR5amVua2luc3N0b3JhZ2UuYmxvYi5jb3JlLndpbmRvd3MubmV0L3ZhcnNpdHl0dnByb2QvZGl2aXNpb24tYXZlcmFnZXMtcmVwb3J0cy83MTEwLzI2NTM4LURpdmlzaW9uLUF2ZXJhZ2VzLnBkZg%3D%3D",  photosLink:"https://photos.rtevent.com/user-album/3241149", loc:"Aurora, CO · Gaylord Rockies Resort &amp; Convention Center", address:"Gaylord Rockies Resort & Convention Center, Aurora, CO", start:"2026-12-19", end:"2026-12-20", travel:"required",
+  {name:"ASCS Champs Grand Nationals", pastNow:true, highlights:[{t:"2nd place",d:"2nd of 3 · 95.11"},{t:"Specialty award",d:"Category coming soon"}], scoresLink:"https://vtv-integration-function-prod.azurewebsites.net/api/FileDownload?fileId=aHR0cHM6Ly92YXJzaXR5amVua2luc3N0b3JhZ2UuYmxvYi5jb3JlLndpbmRvd3MubmV0L3ZhcnNpdHl0dnByb2QvZGl2aXNpb24tYXZlcmFnZXMtcmVwb3J0cy83MTEwLzI2NTM4LURpdmlzaW9uLUF2ZXJhZ2VzLnBkZg%3D%3D",  photosLink:"https://photos.rtevent.com/user-album/3241149", loc:"Aurora, CO · Gaylord Rockies Resort &amp; Convention Center", address:"Gaylord Rockies Resort & Convention Center, Aurora, CO", start:"2026-12-19", end:"2026-12-20", travel:"required",
     housing:"required", bookingDate:"2026-09-10", travelStart:"2026-12-17", travelEnd:"2026-12-21",
     bookingLinks:[{label:"General hotel block (book here)", url:"https://presto.eventpipe.com/event/1525a7d2-eb0c-4823-8240-3e4895689ee5"}],
     flightSearch:"Flights to Denver from San Diego, departing 2026-12-17, returning 2026-12-21",
@@ -2013,7 +2014,7 @@ const programFees = [
 const marlonLogo = "img/e10989f5267d.jpg";
 const feed = [
   {date:"2026-12-22", dateLabel:"Dec 22", postedDate:"2026-12-22", expires:"2027-01-05", tag:"info", title:"Champs bids for our teams", body:'Full Paid: Reign (The Summit).<br>Partial Paid: Y2K (The Youth Summit).<br>At-Large: Shazam (The Youth Summit), White Gold, Onyx, J3 and Rapture (The Summit).<br><a href="https://tv.varsity.com/video/16690841-summit-bid-reveal-122126" target="_blank" rel="noopener">Watch the bid reveal on Varsity TV →</a>'},
-  {date:"2026-12-20", dateLabel:"Dec 20", postedDate:"2026-12-20", expires:"2026-12-27", tag:"info", title:"Champs: Sugar takes 2nd", body:'95.11 final score, 2nd of 3. <a href="#" onclick="grOpen();return false">See how all our teams did →</a>'},
+  {date:"2026-12-20", dateLabel:"Dec 20", postedDate:"2026-12-20", expires:"2026-12-27", tag:"info", title:"Champs: Sugar takes 2nd", body:'95.11 final score, 2nd of 3. Also won a specialty award. <a href="#" onclick="grOpen();return false">See how all our teams did →</a>'},
   {date:"2026-12-18", dateLabel:"Dec 18", postedDate:"2026-12-03", expires:"2026-12-18", tag:"event", title:"Colorado practice round: Fri, Dec 18", body:'Sugar · meet 10:00 AM, practice 10:30–11:30 AM MT · Floor 1, shared with C3.<br>Cheer Athletics Denver, 333 Dad Clark Dr., Highlands Ranch.<br><a href="https://www.google.com/maps/search/?api=1&query=333+Dad+Clark+Dr+Highlands+Ranch+CO+80126" target="_blank" rel="noopener">Directions →</a>'},
   {date:"2026-12-03", dateLabel:"Dec 3", postedDate:"2026-12-03", expires:"2026-12-31", tag:"info", title:"New comp appearance rules", body:"<b>Cover up:</b> athletes wear their team shirt over the uniform between performances. Shirts are being handed out this week.<br><b>Hair:</b> lower the Posh Pony so it sits no more than about two finger-widths above the hair tie.<br><b>Makeup:</b> keep the current look and avoid anything excessive.<br>A detailed email is coming next week. <a href='https://www.instagram.com/reel/DgoPMRPjthn/' target='_blank' rel='noopener'>Posh Pony tutorial (new Varsity look) →</a>"},
   {date:"2026-12-14", dateLabel:"Dec 14–15", postedDate:"2026-12-10", expires:"2026-12-15", tag:"event", title:"Christmas & holiday theme practices 🎄", body:"Gym-wide theme practices Mon–Tue, Dec 14–15. Sugar’s is Tue, Dec 15, 5:30–7:30 PM."},
@@ -2722,11 +2723,11 @@ function mdHtml(){
   var items=L.map(function(c){
     var r=R[c.name], nm=MD_SHORT[c.name]||c.name;
     if(r&&r.place){ if(r.bid&&bids.indexOf(r.bid)<0) bids.push(r.bid);
-      return '<div class="md-i" title="'+c.name+' · '+r.place+' place'+(r.bid?' · '+MD_BIDT[r.bid]+' bid':'')+'"><div class="md-m">'+mdSvg(r.place)+(r.bid?mdBid(r.bid):'')+'</div><div class="md-n">'+nm+'</div>'+(r.score?'<div class="md-s">'+r.score+'</div>':'<div class="md-d">'+r.place+'</div>')+'</div>'; }
+      return '<div class="md-i" title="'+c.name+' · '+r.place+' place'+(r.bid?' · '+MD_BIDT[r.bid]+' bid':'')+'"><div class="md-m">'+mdSvg(r.place)+'</div><div class="md-n">'+nm+'</div>'+(r.score?'<div class="md-s">'+r.score+'</div>':'<div class="md-d">'+r.place+'</div>')+(r.bid?mdBid(r.bid):'')+'</div>'; }
     var d=new Date(c.start+'T00:00:00');
     return '<div class="md-i up" title="'+c.name+'">'+mdEmpty()+'<div class="md-n">'+nm+'</div><div class="md-d">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</div></div>';
   }).join('');
-  return '<div class="md-grid" style="grid-template-columns:repeat('+L.length+',1fr)">'+items+'</div>'+(bids.length?'<div class="md-keys">'+bids.map(function(b){ return '<div class="md-key">'+mdBid(b)+'<span>'+MD_BIDT[b]+' bid to '+MD_CHAMP+'</span></div>'; }).join('')+'</div>':'');
+  return '<div class="md-grid" style="grid-template-columns:repeat('+L.length+',1fr)">'+items+'</div>'+(bids.length?'<div class="md-keys">'+bids.map(function(b){ return '<span class="md-key">'+mdBid(b)+MD_BIDT[b]+' bid</span>'; }).join('')+'</div>':'');
 }
 function renderMedals(){
   var h=document.getElementById('medalHome'), p=document.getElementById('medalPast'), x=mdHtml();
@@ -2741,11 +2742,11 @@ function grOrd(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]|
 function grEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function grOn(){ var t=new Date(); t.setHours(0,0,0,0); return !!(GR_DATA&&GR_DATA.teams&&GR_DATA.teams.length) && t>=new Date((GR_DATA.from||'2000-01-01')+'T00:00:00') && t<=new Date(GR_DATA.until+'T00:00:00'); }
 function grMe(){ return GR_DATA.teams.filter(function(x){return x.t===GR_ME;})[0]||null; }
-function grPlace(x){ return x.r ? grOrd(x.r)+' of '+x.of : 'Not posted yet'; }
+function grPlace(x){ return x.r ? grOrd(x.r)+(x.of>1?' of '+x.of:'') : 'Not posted yet'; }
 function grSorted(){ return GR_DATA.teams.slice().sort(function(a,b){ var p=a.r?0:1, q=b.r?0:1; return p-q || (a.r||0)-(b.r||0) || (a.of===1)-(b.of===1) || parseFloat(b.es||0)-parseFloat(a.es||0); }); }
 function grSummary(){
   var post=GR_DATA.teams.filter(function(x){return x.r;}), first=post.filter(function(x){return x.r===1;}), solo=first.filter(function(x){return x.of===1;}).length;
-  return first.length+' of '+post.length+' teams '+(GR_DATA.stage==='Final'?'won their division':'lead their division after '+GR_DATA.stage)+(solo?' ('+solo+' are the only team in it)':'')+'.';
+  return first.length+' of '+post.length+' teams '+(GR_DATA.stage==='Final'?'won their division':'lead their division after '+GR_DATA.stage)+'.';
 }
 function grPending(){ var p=GR_DATA.teams.filter(function(x){return !x.r;}).map(function(x){return x.t;}); return p.length ? p.join(', ')+(p.length>1?' aren’t':' isn’t')+' posted yet.' : ''; }
 function grRow(x){
@@ -2932,6 +2933,10 @@ function renderComps(){
       if(c.scoresLink) sectionsHtml += `<div class="compx-section">
         <div class="compx-section-label"><span class="cxl-ic">${ICON_CHECK}</span>Score sheet</div>
         <div class="compx-row"><div class="compx-row-main"><div class="compx-row-title"><a href="${c.scoresLink}" target="_blank" rel="noopener">${(c.scoresSub||'View scores →').replace(/^Day 1 scores/,'View Day 1 scores')}</a></div></div></div>
+      </div>`;
+      if(Array.isArray(c.highlights) && c.highlights.length) sectionsHtml += `<div class="compx-section">
+        <div class="compx-section-label"><span class="cxl-ic">${ICON_CHECK}</span>Results</div>
+        ${c.highlights.map(h=>`<div class="compx-row"><div class="compx-row-main"><div class="compx-row-title">${h.t}</div><div style="font-size:12.5px;color:var(--text-muted)">${h.d}</div></div></div>`).join('')}
       </div>`;
       if(c.videoLink) sectionsHtml += `<div class="compx-section">
         <div class="compx-section-label"><span class="cxl-ic">${ICON_CAMERA}</span>Performance video</div>

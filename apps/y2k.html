@@ -734,11 +734,12 @@ main{max-width:980px; margin:0 auto; padding:20px 20px 60px;}
 .md-i{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;}
 .md-i svg{display:block;}
 .md-m{position:relative;}
-.md-bid{position:absolute;top:-3px;right:-9px;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--surface,#fff);display:flex;align-items:center;justify-content:center;}
-.md-bid svg{width:12px;height:12px;}
-.md-keys{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:4px;}
-.md-key{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:var(--text-muted);}
-.md-key .md-bid{position:static;}
+.md-bid{display:inline-flex;width:13px;height:13px;border-radius:50%;align-items:center;justify-content:center;margin-top:2px;}
+.md-bid svg{width:9px;height:9px;}
+.md-keys{margin-top:6px;text-align:center;font-size:9.5px;color:var(--text-muted);opacity:.85;}
+.md-key{display:inline-flex;align-items:center;gap:3px;margin:0 4px;}
+.md-key .md-bid{width:10px;height:10px;margin:0;}
+.md-key .md-bid svg{width:7px;height:7px;}
 .md-n{font-size:9.5px;letter-spacing:-.2px;font-weight:700;line-height:1.2;margin-top:3px;color:var(--text);white-space:nowrap;}
 .md-s{font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;}
 .md-d{font-size:9.5px;color:var(--text-muted);line-height:1.2;white-space:nowrap;}
@@ -2833,11 +2834,11 @@ function mdHtml(){
   var items=L.map(function(c){
     var r=R[c.name], nm=MD_SHORT[c.name]||c.name;
     if(r&&r.place){ if(r.bid&&bids.indexOf(r.bid)<0) bids.push(r.bid);
-      return '<div class="md-i" title="'+c.name+' · '+r.place+' place'+(r.bid?' · '+MD_BIDT[r.bid]+' bid':'')+'"><div class="md-m">'+mdSvg(r.place)+(r.bid?mdBid(r.bid):'')+'</div><div class="md-n">'+nm+'</div>'+(r.score?'<div class="md-s">'+r.score+'</div>':'<div class="md-d">'+r.place+'</div>')+'</div>'; }
+      return '<div class="md-i" title="'+c.name+' · '+r.place+' place'+(r.bid?' · '+MD_BIDT[r.bid]+' bid':'')+'"><div class="md-m">'+mdSvg(r.place)+'</div><div class="md-n">'+nm+'</div>'+(r.score?'<div class="md-s">'+r.score+'</div>':'<div class="md-d">'+r.place+'</div>')+(r.bid?mdBid(r.bid):'')+'</div>'; }
     var d=new Date(c.start+'T00:00:00');
     return '<div class="md-i up" title="'+c.name+'">'+mdEmpty()+'<div class="md-n">'+nm+'</div><div class="md-d">'+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</div></div>';
   }).join('');
-  return '<div class="md-grid" style="grid-template-columns:repeat('+L.length+',1fr)">'+items+'</div>'+(bids.length?'<div class="md-keys">'+bids.map(function(b){ return '<div class="md-key">'+mdBid(b)+'<span>'+MD_BIDT[b]+' bid to '+MD_CHAMP+'</span></div>'; }).join('')+'</div>':'');
+  return '<div class="md-grid" style="grid-template-columns:repeat('+L.length+',1fr)">'+items+'</div>'+(bids.length?'<div class="md-keys">'+bids.map(function(b){ return '<span class="md-key">'+mdBid(b)+MD_BIDT[b]+' bid</span>'; }).join('')+'</div>':'');
 }
 function renderMedals(){
   var h=document.getElementById('medalHome'), p=document.getElementById('medalPast'), x=mdHtml();
@@ -2852,11 +2853,11 @@ function grOrd(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]|
 function grEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function grOn(){ var t=new Date(); t.setHours(0,0,0,0); return !!(GR_DATA&&GR_DATA.teams&&GR_DATA.teams.length) && t>=new Date((GR_DATA.from||'2000-01-01')+'T00:00:00') && t<=new Date(GR_DATA.until+'T00:00:00'); }
 function grMe(){ return GR_DATA.teams.filter(function(x){return x.t===GR_ME;})[0]||null; }
-function grPlace(x){ return x.r ? grOrd(x.r)+' of '+x.of : 'Not posted yet'; }
+function grPlace(x){ return x.r ? grOrd(x.r)+(x.of>1?' of '+x.of:'') : 'Not posted yet'; }
 function grSorted(){ return GR_DATA.teams.slice().sort(function(a,b){ var p=a.r?0:1, q=b.r?0:1; return p-q || (a.r||0)-(b.r||0) || (a.of===1)-(b.of===1) || parseFloat(b.es||0)-parseFloat(a.es||0); }); }
 function grSummary(){
   var post=GR_DATA.teams.filter(function(x){return x.r;}), first=post.filter(function(x){return x.r===1;}), solo=first.filter(function(x){return x.of===1;}).length;
-  return first.length+' of '+post.length+' teams '+(GR_DATA.stage==='Final'?'won their division':'lead their division after '+GR_DATA.stage)+(solo?' ('+solo+' are the only team in it)':'')+'.';
+  return first.length+' of '+post.length+' teams '+(GR_DATA.stage==='Final'?'won their division':'lead their division after '+GR_DATA.stage)+'.';
 }
 function grPending(){ var p=GR_DATA.teams.filter(function(x){return !x.r;}).map(function(x){return x.t;}); return p.length ? p.join(', ')+(p.length>1?' aren’t':' isn’t')+' posted yet.' : ''; }
 function grRow(x){
