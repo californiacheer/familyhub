@@ -4534,7 +4534,7 @@ function rcptFltLegs(text, c){
 const RCPT_HOTEL = /hotel|\binn\b|suites|resort|lodge|marriott|hilton|hyatt|sheraton|westin|embassy|hampton|courtyard|gaylord|doubletree|springhill|fairfield|la quinta|best western|\bomni\b|renaissance|aloft|homewood|home2|wyndham|radisson|crowne plaza|holiday inn|staybridge|candlewood|drury|kimpton|loews|caribe royale|rosen/i;
 /* the hotel's name: a "Hotel:" line, else the first line that names a hotel; junk from a bad scan is ignored */
 function rcptHotelName(txt, r){
-  const ok = l=>{ const ns = l.replace(/\s/g,''); return l.length>=4 && l.length<=70 && (ns.match(/[A-Za-z]/g)||[]).length >= ns.length*0.75 && RCPT_HOTEL.test(l); };
+  const ok = l=>{ const ns = l.replace(/\s/g,''), wd = l.split(' ').filter(w=>/[A-Za-z]/.test(w)); if(!wd.length || wd.length > 8 || wd.filter(w=>/^[A-Z0-9&(]/.test(w) || /^(?:of|the|at|by|and|on|in|de|la)$/.test(w)).length < wd.length*0.75 || /\.$/.test(l)) return false; return l.length>=4 && l.length<=70 && (ns.match(/[A-Za-z]/g)||[]).length >= ns.length*0.75 && RCPT_HOTEL.test(l) && !/[?!]|\b(?:booked|book your|fill in|your hotel|log the|hotel name|receipt|stay.?to.?play|hotel block|housing|once you|optional|nights?\b|guests?\b)/i.test(l); };
   const clean = l=>l.replace(/^[^A-Za-z]+/,'').replace(/\s*[|·•\-–—:]+\s*$/,'').trim();
   if(r && r.hotel && ok(clean(r.hotel))) return clean(r.hotel).slice(0,80);
   const L = String(txt||'').split(/\r?\n/).map(l=>clean(l.replace(/\s+/g,' '))).filter(ok).filter(l=>!/check[\s-]?(in|out)|cancel|policy|reservation|confirmation|room type|nightly|per night|address|phone|tax/i.test(l));
