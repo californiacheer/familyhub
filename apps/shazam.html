@@ -4531,6 +4531,15 @@ function rcptFltLegs(text, c){
   }
   return L.map(l=>{ const f = l.f.filter((v,k)=>l.f.indexOf(v)===k); return {date:l.date, num:f.join(', '), dep:l.t[0]||'', arr:l.t.length>1 ? l.t[l.t.length-1] : ''}; });
 }
+const RCPT_HOTEL = /hotel|\binn\b|suites|resort|lodge|marriott|hilton|hyatt|sheraton|westin|embassy|hampton|courtyard|gaylord|doubletree|springhill|fairfield|la quinta|best western|\bomni\b|renaissance|aloft|homewood|home2|wyndham|radisson|crowne plaza|holiday inn|staybridge|candlewood|drury|kimpton|loews|caribe royale|rosen/i;
+/* the hotel's name: a "Hotel:" line, else the first line that names a hotel; junk from a bad scan is ignored */
+function rcptHotelName(txt, r){
+  const ok = l=>{ const ns = l.replace(/\s/g,''); return l.length>=4 && l.length<=70 && (ns.match(/[A-Za-z]/g)||[]).length >= ns.length*0.75 && RCPT_HOTEL.test(l); };
+  const clean = l=>l.replace(/^[^A-Za-z]+/,'').replace(/\s*[|·•\-–—:]+\s*$/,'').trim();
+  if(r && r.hotel && ok(clean(r.hotel))) return clean(r.hotel).slice(0,80);
+  const L = String(txt||'').split(/\r?\n/).map(l=>clean(l.replace(/\s+/g,' '))).filter(ok).filter(l=>!/check[\s-]?(in|out)|cancel|policy|reservation|confirmation|room type|nightly|per night|address|phone|tax/i.test(l));
+  return L.length ? L[0].slice(0,80) : '';
+}
 let tessLoad = null;
 function loadTesseract(){
   if(window.Tesseract) return Promise.resolve();
@@ -4613,22 +4622,34 @@ async function trvRcpt(inp){
     const work = (async()=>{ try{ return await Tesseract.recognize(canvas, 'eng', {logger:logger, langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int'}); } catch(e){ return await Tesseract.recognize(canvas, 'eng', {logger:logger}); } })();
     const res = await Promise.race([work, new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')), 120000))]);
     const txt = rcptRows(res && res.data), r = rcptParse(txt), comp = competitions.filter(x=>slugify(x.name)===slug)[0];
-    const st = loadBooking(), s = st[slug] = st[slug] || {}, got = [];
+    const st = loadBooking(), s = st[slug] = st[slug] || {}, got = [], put = {};
     s[f] = true;
-    if(f==='hotel'){ const n = r.hotel || (r.type==='hotel' ? r.vendor : ''); if(n){ s.hotelDetail = n.slice(0,80); got.push(n); } }
+    /* a new scan replaces what the last scan filled in (fields typed by hand stay unless this scan reads a new value) */
+    const prev = s[f+'Scan'] || {}; Object.keys(prev).forEach(k=>{ if(s[k]===prev[k]) delete s[k]; });
+    const set = (k, v)=>{ s[k] = v; put[k] = v; };
+    if(f==='hotel'){
+      if(!s.hotelScan && s.hotelDetail && !RCPT_HOTEL.test(s.hotelDetail)) delete s.hotelDetail;
+      const n = rcptHotelName(txt, r); if(n){ set('hotelDetail', n); got.push(n); }
+    }
     else {
       const legs = comp ? rcptFltLegs(txt, comp) : [];
       if(legs.some(l=>l.num||l.dep||l.date)){
         legs.forEach((l, k)=>{ const p = k ? 'airBack' : 'air', bits = [];
-          if(l.num){ s[k ? 'airBack' : 'airDetail'] = l.num.slice(0,60); bits.push(l.num); }
-          if(l.date){ s[p+'Date'] = l.date; bits.push(fmtDayDate(l.date)); }
-          if(l.dep){ s[p+'Dep'] = l.dep; } if(l.arr){ s[p+'Arr'] = l.arr; }
+          if(l.num){ set(k ? 'airBack' : 'airDetail', l.num.slice(0,60)); bits.push(l.num); }
+          if(l.date){ set(p+'Date', l.date); bits.push(fmtDayDate(l.date)); }
+          if(l.dep) set(p+'Dep', l.dep); if(l.arr) set(p+'Arr', l.arr);
           if(l.dep||l.arr) bits.push(l.dep&&l.arr ? fmtT(l.dep)+' → '+fmtT(l.arr) : l.dep ? 'departs '+fmtT(l.dep) : 'lands '+fmtT(l.arr));
           if(bits.length) got.push((k ? 'Back: ' : 'There: ')+bits.join(', ')); });
-      } else if(r.flights && r.flights.length){ s.airDetail = r.flights[0]; got.push(r.flights[0]); if(r.flights[1]){ s.airBack = r.flights[1]; got.push(r.flights[1]); } }
+      } else if(r.flights && r.flights.length){ set('airDetail', r.flights[0]); got.push(r.flights[0]); if(r.flights[1]){ set('airBack', r.flights[1]); got.push(r.flights[1]); } }
     }
-    if(r.conf){ s[f+'Link'] = r.conf; got.push('confirmation '+r.conf); }
-    if(r.amt && budgetOn()){ s[f+'Cost'] = Math.round(r.amt*100)/100; s[f+'Paid'] = r.date || isoFromDate(new Date()); got.push(bMoney(r.amt, true)); }
+    if(r.conf){ set(f+'Link', r.conf); got.push('confirmation '+r.conf); }
+    if(r.amt && budgetOn()){
+      const amt = Math.round(r.amt*100)/100, pd = r.date || isoFromDate(new Date());
+      set(f+'Cost', amt); set(f+'Paid', pd); got.push(bMoney(r.amt, true));
+      /* the cost field shows the Budget tab entry when there is one, so update that entry too */
+      const ex = trvBudEx(slug, f); if(ex.length === 1){ const b = loadBudget(), e = b.expenses.filter(x=>x.id===ex[0].id)[0]; if(e){ e.amt = amt; e.date = pd; e.status = 'paid'; if(r.conf) e.conf = r.conf; const nt = f==='hotel' ? put.hotelDetail : [put.airDetail, put.airBack].filter(Boolean).join(', '); if(nt) e.note = nt.slice(0,80); saveBudget(b); } }
+    }
+    s[f+'Scan'] = put;
     saveBooking(st);
     trvMsgs[key] = got.length ? 'Filled in: '+got.join(' · ')+'. Check each field.' : 'Couldn’t read details from that photo. Try a clearer screenshot, or type them in.';
     renderComps(); if(typeof renderBudget==='function') renderBudget(); trvMsgShow();
